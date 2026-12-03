@@ -146,13 +146,13 @@ export function generateRecords(schema, count, { slug, fresh }) { ... } // retur
 export function rollDelay(chaos) { ... }           // returns delayMs to wait (0 if none)
 export async function sleep(ms) { ... }
 export function rollError(chaos, rng) { ... }       // returns a simulated-error descriptor or null
-export function applyFieldRemoval(records, schema, chaos, rng) { ... } // returns new records
+export function applyFieldRemoval(records, schema, chaos, rng) { ... } // returns { records, removedCount }
 export function buildChaosTags({ delayMs, errorStatus, missingCount }) { ... } // returns string per Req 9.10
 ```
 
 - Order of operations matches Req 9.1 exactly: delay → error roll → (if no error) record generation → field removal. The route composes these; `chaos.js` exposes the individual steps as pure/testable functions (`rollError` and `applyFieldRemoval` take an injectable `rng` function returning `[0,1)` so tests can force outcomes without flaky randomness).
 - `rollError` picks uniformly among the four Simulated_Error statuses (500 `POSSESSED`, 502 `SPIRIT_INTERCEPTED`, 503 `GHOSTED`, 429 `TOO_MANY_SPIRITS`) only when the probability roll succeeds.
-- `applyFieldRemoval` iterates each record's non-`id` fields independently (per-field Bernoulli trial at `missingFieldRate` percent), guarantees any field whose Schema type is `id` is never deleted regardless of roll (Req 9.9), and counts total fields removed across the whole response for the `missing=<count>` tag.
+- `applyFieldRemoval` iterates each record's non-`id` fields independently (per-field Bernoulli trial at `missingFieldRate` percent), guarantees any field whose Schema type is `id` is never deleted regardless of roll (Req 9.9), and counts total fields removed across the whole response. It does not mutate its input and returns `{ records, removedCount }`; `removedCount` feeds the `missing=<count>` tag.
 - Never evaluates, parses-as-code, or `eval`s any Schema or Chaos value — all values are treated as plain data inputs to generator/removal logic (Req 9.11).
 
 ### `server/repo/` (Repo interface)
@@ -176,7 +176,7 @@ clearLogs({ slug })                   // -> number deleted
 - **`repo/memory.js`**: arrays/Maps in module-closure state, synchronous logic wrapped in `async` to match the interface. Simplest to implement first and what the initial mock-route task depends on.
 - **`repo/postgres.js`**: a `pg` Pool, parameterized queries only (no string-built SQL), `schema` column written/read as JSON text so Postgres preserves key order (`JSON`, not `JSONB`, per Req 3.2). Applies `db/schema.sql` with `CREATE TABLE IF NOT EXISTS` on construction/startup.
 - **`repo/index.js`**: `createRepo({ databaseUrl })` picks Postgres when `databaseUrl` is set, else Memory, and logs a warning in the memory case (Req 2.1-2.2). This is the only place that branches on `DATABASE_URL`.
-- **`repo/seed.js`**: `seedDemoData(repo)` — inserts the three demo Endpoints only when `countEndpoints() === 0` (Req 11.1, 11.5); builds Haunted Posts with chaos `{1200, 25, 20}` and Users/Products with `{0,0,0}` (Req 11.2-11.3).
+- **`repo/seed.js`**: `seedDemoData(repo)` — inserts the three demo Endpoints only when `countEndpoints() === 0` (Req 11.1, 11.5); builds Haunted Posts with chaos `{1200, 25, 20}` and Users/Products with `{0,0,0}` (Req 11.2-11.3), with `recordCount` 10 for Users, 12 for Products and 8 for Haunted Posts (Req 11.1).
 
 ### `server/routes/mock.js` (built early, first functional slice)
 

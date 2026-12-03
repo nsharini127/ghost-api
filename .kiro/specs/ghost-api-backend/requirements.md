@@ -20,7 +20,7 @@ Ghost API is a mock REST backend for frontend developers. The Backend is a Node 
 - **Management_API**: The routes under `/api` other than `/api/mock`, returning `{ "data": ... }` on success and `{ "error": { "code", "message", "details?" } }` on failure.
 - **Mock_API**: The routes under `/api/mock`, returning raw JSON.
 - **Simulated_Error**: A Mock_API error response with status 500, 502, 503 or 429 whose body contains `"simulated": true`.
-- **Chaos_Tags**: The `chaos` string of a log entry and the `X-Ghost-Chaos` header value: `none` or comma-separated tags `delay=<ms>ms`, `error=<status>` and `missing=<count>`.
+- **Chaos_Tags**: The `chaos` string of a log entry and the `X-Ghost-Chaos` header value: `none` or the tags `delay=<ms>ms`, `error=<status>` and `missing=<count>` in that order, joined with `", "` (comma and space).
 - **Log_Entry**: A stored record of one Mock_API request with id, slug, path, status, latencyMs, chaos and createdAt.
 - **Seed_Data**: The three demo Endpoints Users, Products and Haunted Posts.
 - **Static_Client**: The built dashboard in `client/dist`.
@@ -169,7 +169,7 @@ Ghost API is a mock REST backend for frontend developers. The Backend is a Node 
 7. WHEN no error occurs, THE Chaos_Engine SHALL remove each non-`id` field of each record independently with probability `missingFieldRate` percent.
 8. IF `missingFieldRate` is 100, THEN THE Chaos_Engine SHALL return records containing only fields of type `id`.
 9. THE Chaos_Engine SHALL retain every field of type `id` regardless of `missingFieldRate`.
-10. WHEN chaos is applied, THE Chaos_Engine SHALL produce Chaos_Tags in the form `delay=<ms>ms`, `error=<status>` and `missing=<count>` and use `none` when no tag applies.
+10. WHEN chaos is applied, THE Chaos_Engine SHALL produce Chaos_Tags from the tags `delay=<ms>ms`, `error=<status>` and `missing=<count>` for the effects applied, in that order, joined with `", "` (comma and space), and use `none` when no tag applies.
 11. THE Chaos_Engine SHALL treat the Schema and Chaos_Settings as data only and SHALL NOT evaluate or execute any value derived from user input.
 
 ### Requirement 10: Request logging
@@ -189,7 +189,7 @@ Ghost API is a mock REST backend for frontend developers. The Backend is a Node 
 
 #### Acceptance Criteria
 
-1. WHEN the Backend starts and the Repo contains zero Endpoints, THE Backend SHALL create the three Seed_Data Endpoints Users, Products and Haunted Posts.
+1. WHEN the Backend starts and the Repo contains zero Endpoints, THE Backend SHALL create the three Seed_Data Endpoints Users, Products and Haunted Posts with `recordCount` 10, 12 and 8 respectively.
 2. THE Seed_Data endpoint Haunted Posts SHALL use Chaos_Settings of `delayMs` 1200, `errorRate` 25 and `missingFieldRate` 20.
 3. THE Seed_Data endpoints Users and Products SHALL use Chaos_Settings of 0, 0 and 0.
 4. WHERE the `SEED_DEMO` environment variable is `false`, THE Backend SHALL skip creating Seed_Data.

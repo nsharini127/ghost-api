@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { LIMITS } from '../config.js';
 import { HttpError, asyncHandler } from '../lib/errors.js';
 import { generateRecords } from '../lib/generator.js';
+import { sleep, rollDelay, rollError, applyFieldRemoval, buildChaosTags } from '../lib/chaos.js';
 
 const POSITIVE_INT_RE = /^[0-9]+$/;
 
@@ -17,7 +18,38 @@ function parseCount(raw, fallback) {
   return Math.min(Number(raw), LIMITS.MAX_RECORDS);
 }
 
-export function createMockRouter(repo) {
+export function createMockRouter(repo, { rng = Math.random } = {}) {
+  // Delay, then error roll. Returns true when a simulated error was sent.
+  async function delayAndMaybeFail(res, endpoint, started) {
+    const delayMs = rollDelay(endpoint.chaos);
+    await sleep(delayMs);
+    const error = rollError(endpoint.chaos, rng);
+    if (!error) return { delayMs, sent: false };
+    res.set('X-Ghost-Chaos', buildChaosTags({ delayMs, errorStatus: error.status }));
+    res.set('X-Ghost-Latency', String(Date.now() - started));
+    res.status(error.status).json(error.body);
+    return { delayMs, sent: true };
+  }
+
+  // Logs after the response finishes; never awaited, failures only reach console.error.
+  function logOnFinish(req, res, slug, started) {
+    res.on('finish', () => {
+      try {
+        const header = Number(res.get('X-Ghost-Latency'));
+        const entry = {
+          slug,
+          path: req.originalUrl,
+          status: res.statusCode,
+          latencyMs: Number.isFinite(header) && res.get('X-Ghost-Latency') !== undefined ? header : Date.now() - started,
+          chaos: res.get('X-Ghost-Chaos') || 'none',
+        };
+        Promise.resolve(repo.insertLog(entry)).catch((err) => console.error('Failed to write log entry:', err));
+      } catch (err) {
+        console.error('Failed to write log entry:', err);
+      }
+    });
+  }
+
   const router = Router();
 
   router.get(
@@ -27,14 +59,18 @@ export function createMockRouter(repo) {
       const { slug } = req.params;
       const endpoint = await repo.getEndpointBySlug(slug);
       if (!endpoint) throw notFound(slug);
+      logOnFinish(req, res, slug, started);
 
       const count = parseCount(req.query.count, endpoint.recordCount);
+      const { delayMs, sent } = await delayAndMaybeFail(res, endpoint, started);
+      if (sent) return;
       const fresh = req.query.fresh === 'true';
       const records = generateRecords(endpoint.schema, count, { slug: endpoint.slug, fresh });
 
-      res.set('X-Ghost-Chaos', 'none');
+      const out = applyFieldRemoval(records, endpoint.schema, endpoint.chaos, rng);
+      res.set('X-Ghost-Chaos', buildChaosTags({ delayMs, missingCount: out.removedCount }));
       res.set('X-Ghost-Latency', String(Date.now() - started));
-      res.json(records);
+      res.json(out.records);
     }),
   );
 
@@ -45,20 +81,25 @@ export function createMockRouter(repo) {
       const { slug, id } = req.params;
       const endpoint = await repo.getEndpointBySlug(slug);
       if (!endpoint) throw notFound(slug);
+      logOnFinish(req, res, slug, started);
 
       const position = POSITIVE_INT_RE.test(id) ? Number(id) : NaN;
       if (!Number.isInteger(position) || position < 1 || position > endpoint.recordCount) {
         throw new HttpError(404, 'NOT_FOUND', `No record "${id}" in "${slug}". The spirit is not here.`);
       }
 
+      const { delayMs, sent } = await delayAndMaybeFail(res, endpoint, started);
+      if (sent) return;
+
       const records = generateRecords(endpoint.schema, endpoint.recordCount, {
         slug: endpoint.slug,
         fresh: false,
       });
 
-      res.set('X-Ghost-Chaos', 'none');
+      const out = applyFieldRemoval([records[position - 1]], endpoint.schema, endpoint.chaos, rng);
+      res.set('X-Ghost-Chaos', buildChaosTags({ delayMs, missingCount: out.removedCount }));
       res.set('X-Ghost-Latency', String(Date.now() - started));
-      res.json(records[position - 1]);
+      res.json(out.records[0]);
     }),
   );
 

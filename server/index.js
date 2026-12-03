@@ -2,9 +2,12 @@
 import 'dotenv/config';
 import { PORT } from './config.js';
 import { createApp } from './app.js';
-import { createMemoryRepo } from './repo/memory.js';
+import { createRepo } from './repo/index.js';
+import { seedDemoData } from './repo/seed.js';
 
-const repo = createMemoryRepo();
+const repo = createRepo({ databaseUrl: process.env.DATABASE_URL });
+await seedDemoData(repo);
+
 const app = createApp({ repo });
 
 app.listen(PORT, () => {
