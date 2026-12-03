@@ -20,8 +20,8 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
     - Create empty directories `server/lib`, `server/repo`, `server/routes`, `server/db`, `server/tests` (with files as later tasks add them)
     - _Requirements: 1.2, 1.4, 1.5, 6.17_
 
-- [ ] 2. Implement the Memory_Repo
-  - [ ] 2.1 Implement `server/repo/memory.js`
+- [x] 2. Implement the Memory_Repo
+  - [x] 2.1 Implement `server/repo/memory.js`
     - Async methods: `countEndpoints`, `listEndpoints` (newest first), `getEndpointBySlug`, `createEndpoint` (throws a `DuplicateSlugError` on duplicate slug), `updateEndpoint`, `deleteEndpoint` (cascades logs), `insertLog` (retain newest 500), `listLogs({ slug, limit })`, `clearLogs({ slug })` (returns count)
     - Endpoints use the camelCase shape from the design (`id`, `slug`, `name`, `schema`, `recordCount`, `chaos`, `createdAt`, `updatedAt`); preserve schema key order
     - _Requirements: 2.3, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10_
