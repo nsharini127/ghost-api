@@ -50,6 +50,56 @@
         "chatSessionId": "sess_cbcc4339-9a7b-4856-95cd-94b487cb1a19",
         "timestamp": 1796313696453
       }
+    ],
+    "3.1 Implement `server/lib/generator.js` and the `FIELD_TYPES` list": [
+      {
+        "executionId": "8ea995fa-e4ac-4dcf-842b-f5be4d36b3b3",
+        "chatSessionId": "sess_da2ce374-162d-4b32-b0d0-fe334c5792b9",
+        "timestamp": 1796314117870
+      },
+      {
+        "executionId": "8ea995fa-e4ac-4dcf-842b-f5be4d36b3b3",
+        "chatSessionId": "sess_da2ce374-162d-4b32-b0d0-fe334c5792b9",
+        "timestamp": 1796314376396
+      }
+    ],
+    "3. Implement the Generator": [
+      {
+        "executionId": "8ea995fa-e4ac-4dcf-842b-f5be4d36b3b3",
+        "chatSessionId": "sess_da2ce374-162d-4b32-b0d0-fe334c5792b9",
+        "timestamp": 1796314377382
+      }
+    ],
+    "4.1 Implement `server/routes/mock.js` and `server/app.js`": [
+      {
+        "executionId": "0e23addb-cbca-497d-9be4-e405aeb3d885",
+        "chatSessionId": "sess_518f805e-119d-43ae-b679-fdca81cdb35c",
+        "timestamp": 1796314544470
+      },
+      {
+        "executionId": "0e23addb-cbca-497d-9be4-e405aeb3d885",
+        "chatSessionId": "sess_518f805e-119d-43ae-b679-fdca81cdb35c",
+        "timestamp": 1796314605544
+      }
+    ],
+    "4.2 Create a minimal `server/index.js`": [
+      {
+        "executionId": "0e23addb-cbca-497d-9be4-e405aeb3d885",
+        "chatSessionId": "sess_518f805e-119d-43ae-b679-fdca81cdb35c",
+        "timestamp": 1796314606429
+      },
+      {
+        "executionId": "0e23addb-cbca-497d-9be4-e405aeb3d885",
+        "chatSessionId": "sess_518f805e-119d-43ae-b679-fdca81cdb35c",
+        "timestamp": 1796314670939
+      }
+    ],
+    "4. Mock GET route end-to-end (happy path, no chaos)": [
+      {
+        "executionId": "0e23addb-cbca-497d-9be4-e405aeb3d885",
+        "chatSessionId": "sess_518f805e-119d-43ae-b679-fdca81cdb35c",
+        "timestamp": 1796314671221
+      }
     ]
   }
 }

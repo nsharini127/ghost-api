@@ -51,8 +51,8 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
     - **Property 6: Deleting an Endpoint cascades its logs only**
     - **Validates: Requirements 2.10**
 
-- [ ] 3. Implement the Generator
-  - [ ] 3.1 Implement `server/lib/generator.js` and the `FIELD_TYPES` list
+- [x] 3. Implement the Generator
+  - [x] 3.1 Implement `server/lib/generator.js` and the `FIELD_TYPES` list
     - Create `server/lib/validate.js` containing only the exported ordered `FIELD_TYPES` array (26 canonical names) for now; task 6 completes the file
     - `generateRecords(schema, count, { slug, fresh })`: `FIELD_GENERATORS` table over Faker v9 for all 26 types, per-record seeding (`hash(slug) + index`) so record i is independent of count, random seed when `fresh`, `id` = 1-based position, `date` values anchored to a fixed reference date, fields in Schema order, type names matched case-insensitively
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9_
@@ -78,15 +78,15 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
     - **Property 12: Record fields follow Schema order**
     - **Validates: Requirements 4.9**
 
-- [ ] 4. Mock GET route end-to-end (happy path, no chaos)
-  - [ ] 4.1 Implement `server/routes/mock.js` and `server/app.js`
+- [x] 4. Mock GET route end-to-end (happy path, no chaos)
+  - [x] 4.1 Implement `server/routes/mock.js` and `server/app.js`
     - `createApp({ repo })`: `trust proxy` 1, `express.json({ limit: '20kb' })`, `cors({ origin: '*', exposedHeaders: ['X-Ghost-Chaos', 'X-Ghost-Latency'] })` on `/api/mock`, mock router, final error-handling middleware (`HttpError` first, else generic 500 `INTERNAL_ERROR`, raw JSON shape for `/api/mock` paths)
     - `GET /api/mock/:slug`: 404 spooky raw JSON for unknown slug; `count` (positive integer, capped at 50, else 400 raw JSON), default `recordCount`, `fresh=true`; set `X-Ghost-Chaos: none` and `X-Ghost-Latency`
     - `GET /api/mock/:slug/:id`: id 1..recordCount from the stable collection, else 404 raw JSON
     - No chaos and no logging yet
     - _Requirements: 1.6, 1.7, 6.16, 6.17, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10_
 
-  - [ ] 4.2 Create a minimal `server/index.js`
+  - [x] 4.2 Create a minimal `server/index.js`
     - Load dotenv, create a `Memory_Repo`, call `createApp({ repo })`, listen on `PORT`
     - Lets `npm run dev` serve the mock route early; task 11 replaces it with the final version
     - _Requirements: 1.3, 1.4, 1.8_
