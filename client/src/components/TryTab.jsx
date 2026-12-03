@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Ghost, Loader2, Terminal, TriangleAlert, X, Zap } from 'lucide-react';
-import ChaosChips from './ChaosChips.jsx';
-import JsonViewer from './JsonViewer.jsx';
-import StatusPill from './StatusPill.jsx';
+import { Check, Copy, Ghost, Loader2, Terminal, X, Zap } from 'lucide-react';
+import ResponseViewer from './ResponseViewer.jsx';
 import StormStrip from './StormStrip.jsx';
 import StormSummary from './StormSummary.jsx';
 import { useStorm } from '../hooks/useStorm.js';
@@ -32,9 +30,11 @@ export default function TryTab({ endpoint }) {
   const defaultCount = Math.min(Math.max(endpoint.recordCount || 1, 1), MAX_COUNT);
   const [countText, setCountText] = useState(String(defaultCount));
   const [fresh, setFresh] = useState(false);
+  const [tipDismissed, setTipDismissed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState(null);
   const [copied, setCopied] = useState(null);
+  const [view, setView] = useState('json');
   const abortRef = useRef(null);
   const copiedTimer = useRef(null);
 
@@ -47,6 +47,22 @@ export default function TryTab({ endpoint }) {
 
   const storm = useStorm(url);
   const stormRunning = storm.status === 'running';
+
+  // Selected storm square (index or null) and whether a storm ran after the last Summon.
+  const [selected, setSelected] = useState(null);
+  const [stormTouched, setStormTouched] = useState(false);
+
+  // A different URL invalidates the storm (useStorm resets itself), so drop the selection too.
+  useEffect(() => {
+    setSelected(null);
+    setStormTouched(false);
+  }, [url]);
+
+  const startStorm = () => {
+    setSelected(null);
+    setStormTouched(true);
+    storm.start();
+  };
 
   // Abort any in-flight request and drop timers on unmount (MainPanel keys this tab by slug).
   useEffect(
@@ -78,6 +94,8 @@ export default function TryTab({ endpoint }) {
     abortRef.current = controller;
     setLoading(true);
     setResponse(null);
+    setSelected(null);
+    setStormTouched(false);
     const started = performance.now();
     try {
       const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
@@ -127,13 +145,38 @@ export default function TryTab({ endpoint }) {
   }
 
   let stormAnnouncement = '';
-  if (stormRunning) stormAnnouncement = 'Haunt Storm running';
+  if (selected != null && storm.results[selected]) {
+    stormAnnouncement = `Showing the response for storm request ${selected + 1}.`;
+  } else if (stormRunning) stormAnnouncement = 'Haunt Storm running';
   else if (storm.summary && (storm.status === 'done' || storm.status === 'cancelled')) {
     const s = storm.summary;
     stormAnnouncement = `Haunt Storm ${storm.status === 'cancelled' ? 'cancelled' : 'finished'}: ${s.successPct} percent succeeded, average latency ${s.avgMs} milliseconds, ${s.fieldsRemoved} fields removed.`;
   }
 
-  const isJson = response && response.body !== null && typeof response.body === 'object';
+  // Which response the viewer shows: selected square, else the latest storm request, else Summon.
+  const stormResult = (i) => {
+    const r = storm.results[i];
+    if (!r) return null;
+    return {
+      ok: r.ok,
+      status: r.status,
+      statusText: r.statusText,
+      ms: r.ms,
+      chaosHeader: r.error ? null : r.tags,
+      body: r.body,
+      error: r.error,
+    };
+  };
+  const lastIndex = storm.results.length - 1;
+  let shown = response;
+  let shownLabel = 'Response';
+  if (selected != null && storm.results[selected]) {
+    shown = stormResult(selected);
+    shownLabel = `Response for storm request ${selected + 1}`;
+  } else if (stormTouched && lastIndex >= 0) {
+    shown = stormResult(lastIndex);
+    shownLabel = `Response for storm request ${lastIndex + 1}`;
+  }
 
   return (
     <div className="stack try-tab">
@@ -175,11 +218,27 @@ export default function TryTab({ endpoint }) {
             aria-describedby={countError ? 'try-count-error' : undefined}
           />
         </div>
-        <label className="toggle" style={{ paddingBottom: 8 }}>
-          <input type="checkbox" checked={fresh} onChange={(e) => setFresh(e.target.checked)} />
-          <span className="toggle__track" aria-hidden="true" />
-          <span>Fresh data</span>
-        </label>
+        <span
+          className="tip-wrap"
+          onKeyDown={(e) => e.key === 'Escape' && setTipDismissed(true)}
+          onMouseLeave={() => setTipDismissed(false)}
+          onBlur={() => setTipDismissed(false)}
+        >
+          <label className="toggle" style={{ paddingBottom: 8 }}>
+            <input
+              type="checkbox"
+              checked={fresh}
+              onChange={(e) => setFresh(e.target.checked)}
+              aria-describedby="try-fresh-tip"
+            />
+            <span className="toggle__track" aria-hidden="true" />
+            <span>Fresh data</span>
+          </label>
+          <span id="try-fresh-tip" role="tooltip" className={`tip${tipDismissed ? ' tip--dismissed' : ''}`}>
+            Off: stable seeded records (same data every call). On: adds ?fresh=true for brand-new random data each
+            request.
+          </span>
+        </span>
         <div className="try-tab__actions">
           <button
             type="button"
@@ -209,7 +268,7 @@ export default function TryTab({ endpoint }) {
             <button
               type="button"
               className="btn btn--storm btn--lg"
-              onClick={storm.start}
+              onClick={startStorm}
               disabled={loading || Boolean(countError)}
             >
               <Zap size={18} aria-hidden="true" />
@@ -226,7 +285,12 @@ export default function TryTab({ endpoint }) {
 
       {storm.status !== 'idle' && (
         <section className="card storm-card" aria-label="Haunt Storm">
-          <StormStrip results={storm.results} status={storm.status} />
+          <StormStrip
+            results={storm.results}
+            status={storm.status}
+            selected={selected}
+            onSelect={setSelected}
+          />
           {(storm.status === 'done' || storm.status === 'cancelled') && (
             <StormSummary summary={storm.summary} cancelled={storm.status === 'cancelled'} />
           )}
@@ -247,7 +311,14 @@ export default function TryTab({ endpoint }) {
         </div>
       )}
 
-      {!loading && !response && (
+      {!loading && !shown && stormRunning && (
+        <div className="state" aria-hidden="true">
+          <Zap size={32} className="try-tab__float" />
+          <p>Waiting for the first storm response…</p>
+        </div>
+      )}
+
+      {!loading && !shown && !stormRunning && (
         <div className="state">
           <Ghost size={32} aria-hidden="true" />
           <p className="state__title">Nothing summoned yet</p>
@@ -255,25 +326,15 @@ export default function TryTab({ endpoint }) {
         </div>
       )}
 
-      {!loading && response && (
-        <section className="response" aria-label="Response">
-          <div className="response__meta">
-            <StatusPill status={response.status} statusText={response.statusText} />
-            <span className="mono">{response.ms} ms</span>
-            {response.chaosHeader != null && <ChaosChips tags={response.chaosHeader} />}
-          </div>
-          {response.error ? (
-            <div className="state state--error" role="alert">
-              <TriangleAlert size={28} aria-hidden="true" />
-              <p className="state__title">The request never got a response</p>
-              <p>{response.error}</p>
-            </div>
-          ) : isJson ? (
-            <JsonViewer data={response.body} />
-          ) : (
-            <pre className="json">{String(response.body)}</pre>
-          )}
-        </section>
+      {!loading && shown && (
+        <ResponseViewer
+          key={shownLabel}
+          response={shown}
+          label={shownLabel}
+          schema={endpoint.schema}
+          view={view}
+          onViewChange={setView}
+        />
       )}
     </div>
   );

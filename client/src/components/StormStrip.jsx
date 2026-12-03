@@ -7,7 +7,7 @@ function describe(r, n) {
   return parts.join(', ');
 }
 
-export default function StormStrip({ results, status }) {
+export default function StormStrip({ results, status, selected = null, onSelect }) {
   const total = STORM_SIZE;
   const running = status === 'running';
   return (
@@ -29,20 +29,34 @@ export default function StormStrip({ results, status }) {
             const active = running && i === results.length;
             const label = active ? `Request ${i + 1}: in flight` : `Request ${i + 1}: pending`;
             return (
-              <li
-                key={i}
-                className={`storm-square storm-square--empty${active ? ' storm-square--active' : ''}`}
-                title={label}
-                aria-label={label}
-              />
+              <li key={i}>
+                <button
+                  type="button"
+                  className={`storm-square storm-square--empty${active ? ' storm-square--active' : ''}`}
+                  title={label}
+                  aria-label={label}
+                  disabled
+                />
+              </li>
             );
           }
           const label = describe(r, i + 1);
+          const isSelected = selected === i;
           const cls = ['storm-square', r.ok ? 'storm-square--ok' : 'storm-square--bad'];
           if (r.delayed) cls.push('storm-square--delayed');
+          if (isSelected) cls.push('storm-square--selected');
           return (
-            <li key={i} className={cls.join(' ')} title={label} aria-label={label}>
-              <span className="storm-square__n" aria-hidden="true">{r.ok ? i + 1 : '✕'}</span>
+            <li key={i}>
+              <button
+                type="button"
+                className={cls.join(' ')}
+                title={`${label}. Click to inspect.`}
+                aria-label={label}
+                aria-pressed={isSelected}
+                onClick={() => onSelect?.(isSelected ? null : i)}
+              >
+                <span className="storm-square__n" aria-hidden="true">{r.ok ? i + 1 : '✕'}</span>
+              </button>
             </li>
           );
         })}

@@ -1061,6 +1061,172 @@ body::after {
   color: var(--muted);
 }
 
+/* View toggle and record cards ------------------------------------------- */
+.seg-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.seg-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.seg__btn {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.seg__btn:hover {
+  color: var(--text);
+}
+
+.seg__btn[aria-pressed='true'] {
+  background: var(--surface-2);
+  color: var(--purple-text);
+  box-shadow: var(--glow-purple);
+}
+
+.seg__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cards-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  max-height: 560px;
+  overflow: auto;
+}
+
+.cards__note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rcard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  animation: fade-up 0.25s var(--ease) both;
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.rcard:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.18);
+}
+
+.rcard__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rcard__id {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--purple-text);
+}
+
+.rcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.rcard__media {
+  height: 120px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.rcard__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rcard__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rcard__label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rcard__value {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rcard__row--vanished {
+  padding: 6px 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  opacity: 0.55;
+}
+
+.rcard__ghost {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--muted);
+}
+
 /* 13. JSON viewer ---------------------------------------------------------- */
 .json {
   margin: 0;
@@ -1267,6 +1433,41 @@ body::after {
 .storm-square--delayed {
   border-color: var(--orange);
   box-shadow: 0 0 0 2px rgba(255, 159, 28, 0.35);
+}
+
+/* Squares are buttons: reset native chrome, fill the grid cell. */
+button.storm-square {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+button.storm-square:disabled {
+  cursor: default;
+}
+
+button.storm-square:not(:disabled):hover {
+  transform: translateY(-2px) scale(1.08);
+}
+
+button.storm-square:focus-visible {
+  box-shadow: var(--focus-ring);
+  border-radius: 5px;
+}
+
+/* Selected: wide purple ring plus outer glow, so it differs from the thin delayed border. */
+button.storm-square.storm-square--selected {
+  transform: scale(1.12);
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--purple), 0 0 18px 4px rgba(168, 85, 247, 0.7);
+}
+
+button.storm-square.storm-square--selected:focus-visible {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--purple-text), 0 0 18px 4px rgba(168, 85, 247, 0.7);
 }
 
 .btn--storm {
@@ -1704,6 +1905,99 @@ body::after {
   color: var(--muted);
 }
 
+/* How it works strip ------------------------------------------------------- */
+.howto {
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 6px 8px 12px;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.07), rgba(57, 255, 136, 0.04) 60%, rgba(255, 159, 28, 0.05));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  animation: fade 0.35s var(--ease) both;
+}
+
+.howto__label {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.howto__steps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.howto__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.howto__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.howto__badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.howto__badge--purple { color: var(--purple-text); background: rgba(168, 85, 247, 0.14); }
+.howto__badge--green { color: var(--green); background: rgba(57, 255, 136, 0.1); }
+.howto__badge--orange { color: var(--orange); background: rgba(255, 159, 28, 0.12); }
+
+.howto__arrow {
+  flex: none;
+  color: var(--muted);
+}
+
+.howto__dismiss {
+  flex: none;
+  align-self: flex-start;
+}
+
+@media (max-width: 720px) {
+  .howto {
+    flex-wrap: wrap;
+  }
+  .howto__steps {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .howto__label {
+    flex: 1;
+  }
+  .howto__arrow {
+    display: none;
+  }
+}
+
 /* 21. Keyframes ------------------------------------------------------------ */
 @keyframes fog {
   from { transform: translate3d(-3%, -2%, 0) scale(1); opacity: 0.6; }
@@ -1818,6 +2112,42 @@ body::after {
 .toggle input:focus-visible + .toggle__track,
 .slider__input:focus-visible {
   box-shadow: var(--focus-ring), 0 0 14px rgba(168, 85, 247, 0.3);
+}
+
+/* Tooltip (Fresh data) ----------------------------------------------------- */
+.tip-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.tip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  width: max-content;
+  max-width: 280px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg), 0 0 14px rgba(168, 85, 247, 0.2);
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0s linear 0.18s;
+}
+
+.tip-wrap:hover .tip:not(.tip--dismissed),
+.tip-wrap:focus-within .tip:not(.tip--dismissed) {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
 }
 
 /* 22. Reduced motion ------------------------------------------------------- */

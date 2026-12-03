@@ -81,6 +81,50 @@ Build the React dashboard in `client/` bottom-up: scaffold, pure helpers with un
   - Run `npm test` at the repository root and confirm all suites pass, including the `client/src/lib/*.test.js` files.
   - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 1.3_
 
+- [x] 13. Add the records and storage helpers with unit tests
+  - Create `client/src/lib/records.js` exporting `isImageUrl`, `toRecordList` and `cardFields` as specified in the design "Polish pass" section. No JSX, React or Vite imports.
+  - Create `client/src/lib/storage.js` exporting `safeGet(key, storage)` and `safeSet(key, value, storage)`; the optional `storage` defaults to `globalThis.localStorage` read inside try/catch; every call is wrapped in try/catch; `safeGet` returns `null` and `safeSet` returns `false` on failure or missing storage.
+  - Create `client/src/lib/records.test.js` (`node:test`, `node:assert/strict`) covering extensions in mixed case, query strings, known Faker hosts, `cdn.jsdelivr.net` with and without `/gh/faker-js`, non-http(s) protocols, non-strings, `toRecordList` for array, mixed array, object, null and string, and `cardFields` ordering, vanished fields, image by schema type `avatar`/`image`, extras after schema fields and a null schema.
+  - Create `client/src/lib/storage.test.js` covering a working fake storage, a storage whose `getItem`/`setItem` throw, and missing (`null`/`undefined`) storage under `node --test`.
+  - Run `node --test client/src/lib` and fix failures.
+  - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11_
+
+- [x] 14. Implement Haunt Storm inspection and the Response_Viewer
+  - Update `client/src/hooks/useStorm.js` so each Storm_Result is `{ ok, status, ms, tags, delayed, removed, body, error }`: parse the text body with a JSON try/catch fallback to text, and set `error` to the failure message and `body` to `null` on a network failure. Keep `summary` unchanged.
+  - Create `client/src/components/ResponseViewer.jsx` showing `StatusPill`, `{ms} ms`, `ChaosChips`, and the JSON viewer, plain text or error state moved out of `TryTab.jsx`; it takes a normalised `{ ok, status, statusText, ms, chaosHeader, body, error }`.
+  - Update `client/src/components/StormStrip.jsx` so each square is a `button` inside its `li`, with `aria-pressed`, `aria-label`, `onSelect(index)` (activating the selected square again clears the selection), `disabled` for squares without a result; add `.storm-square--selected` (visible ring and glow) and button reset styles to `client/src/index.css`.
+  - Update `client/src/components/TryTab.jsx`: keep `selected` and a `stormTouched` flag, derive the shown response (selected square, else last completed storm request after a storm, else the Summon response), clear the selection when a storm starts, when Summon is pressed and when the URL changes, and show "Nothing summoned yet" only when no response exists.
+  - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.10_
+
+- [x] 15. Add the JSON and Cards view toggle with record cards
+  - Create `client/src/components/RecordCards.jsx` rendering up to 50 Record_Cards from `toRecordList(body)` and `cardFields(record, schema)`: `img` with `loading="lazy"`, non-empty `alt` and a load-error fallback for image fields, monospace truncated label/value rows with a `title`, nested values as single-line JSON, faded dashed "👻 vanished" placeholders, and a "N more records hidden (showing 50)" note.
+  - Update `ResponseViewer.jsx` with the View_Toggle (`div role="group"`, "JSON" and "Cards" buttons with `aria-pressed`) taking `view`, `onViewChange` and `schema` props; render cards only for a 2xx response whose body yields at least one record, otherwise render the JSON or error view and a short muted note beside the toggle.
+  - Update `TryTab.jsx` to hold `view` state (default `'json'`) and pass `endpoint.schema`.
+  - Add `.seg*`, `.cards*` and `.rcard*` styles to `client/src/index.css` using existing tokens, with opacity/transform-only motion that is disabled under `prefers-reduced-motion: reduce`.
+  - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11, 18.12_
+
+- [x] 16. Add the Fresh data tooltip
+  - In `client/src/components/TryTab.jsx` wrap the "Fresh data" toggle in a `span.tip-wrap`, add `span#try-fresh-tip.tip[role="tooltip"]` with the exact text "Off: stable seeded records (same data every call). On: adds ?fresh=true for brand-new random data each request.", and set `aria-describedby="try-fresh-tip"` on the checkbox.
+  - Show the tooltip on `:hover` and `:focus-within`; hide it on Escape through a dismissed state that resets on `mouseleave` and `blur`.
+  - Add `.tip-wrap` and `.tip` styles to `client/src/index.css` (opacity and transform transition, `max-width: 280px`, contrast at or above 4.5:1) and remove the transition under `prefers-reduced-motion: reduce`.
+  - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
+
+- [x] 17. Add the How it works strip
+  - Create `client/src/components/HowItWorks.jsx`: `section` with `aria-label="How it works"`, an ordered list of the three steps "1) Define a schema", "2) Get a live mock URL", "3) Add chaos to test how your frontend survives slow, broken APIs" separated by `ArrowRight` icons with `aria-hidden`, and a dismiss `button` with `aria-label="Dismiss how it works"`.
+  - Initialise visibility with `safeGet('ghost-api:howItWorksDismissed') !== '1'`; on dismiss hide it in state and call `safeSet('ghost-api:howItWorksDismissed', '1')` so storage failure still hides it for the session.
+  - Render it in `client/src/components/MainPanel.jsx` above `Tabs`, only when an endpoint is selected, outside the keyed tab panel.
+  - Add `.howto*` styles to `client/src/index.css`: one row at 1280 px with the sidebar, `flex-wrap: wrap` for narrower widths, existing surface and border tokens.
+  - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7_
+
+- [x] 18. Final verification: tests, build, smoke check and headless UI drive
+  - Run `npm test` at the repository root and confirm all suites pass, including `records.test.js` and `storage.test.js`.
+  - Run `npm run build` at the repository root and confirm `client/dist/index.html` exists.
+  - Start the built server in the background with `PORT=3999` and an empty `DATABASE_URL`, record its PID, and run `node scripts/smoke.mjs` with `SMOKE_URL=http://localhost:3999`.
+  - Write a throwaway script in the OS temp directory that launches headless Edge with remote debugging and drives it over the Chrome DevTools Protocol using Node's built-in `WebSocket`. Cover: create an endpoint, Summon, Haunt Storm, clicking a storm square shows that request's status, ms, chips and body in the viewer, setting `missingFieldRate` through the Chaos tab and saving, the Cards toggle showing "vanished" placeholders, dismissing How it works and confirming it stays dismissed after a reload, the fresh tooltip becoming visible on keyboard focus, logs listing, clearing logs, and deleting the endpoint.
+  - Capture screenshots at 1280 px width for the Try it tab with cards and with the storm selection, and inspect them for layout problems (one-row How it works strip, no overflow).
+  - Stop only the server and Edge processes this task started, by recorded PID, and delete the temp script and profile directory; fix any failure found and rerun the failed step.
+  - _Requirements: 15.3, 15.4, 15.5, 16.1, 16.2, 16.3, 16.6, 16.7, 17.4, 17.5, 18.2, 18.7, 19.3_
+
 ## Notes
 
 - All tasks are required; none are optional.
@@ -103,7 +147,13 @@ Build the React dashboard in `client/` bottom-up: scaffold, pure helpers with un
     { "id": 7, "tasks": ["9"] },
     { "id": 8, "tasks": ["10"] },
     { "id": 9, "tasks": ["11"] },
-    { "id": 10, "tasks": ["12"] }
+    { "id": 10, "tasks": ["12"] },
+    { "id": 11, "tasks": ["13"] },
+    { "id": 12, "tasks": ["14"] },
+    { "id": 13, "tasks": ["15"] },
+    { "id": 14, "tasks": ["16"] },
+    { "id": 15, "tasks": ["17"] },
+    { "id": 16, "tasks": ["18"] }
   ]
 }
 ```

@@ -233,6 +233,107 @@ Layout: CSS grid, `grid-template-columns: 280px 1fr`, header 64 px, panel max wi
 { ok, status, ms, delayed, removed } / { successPct, avgMs, fieldsRemoved, completed }
 ```
 
+## Polish pass
+
+This section adds Requirements 16 to 20 to the existing Dashboard. No Backend change. Existing components are extended; two new components, one new hook-level data change and two new helpers are added.
+
+### New and changed files
+
+```
+client/src/
+├── lib/
+│   ├── records.js          (+ records.test.js)   isImageUrl, toRecordList, cardFields
+│   └── storage.js          (+ storage.test.js)   safeGet, safeSet
+├── hooks/useStorm.js       # richer per-request result
+└── components/
+    ├── ResponseViewer.jsx  # status pill, ms, chips, View_Toggle, JSON or Cards or error
+    ├── RecordCards.jsx     # Record_Card grid, vanished placeholders, cap
+    ├── HowItWorks.jsx      # strip with dismiss
+    ├── StormStrip.jsx      # squares become buttons
+    ├── TryTab.jsx          # uses ResponseViewer, selection state, Fresh_Tooltip
+    └── MainPanel.jsx       # renders HowItWorks above Tabs
+```
+
+`ResponseViewer`, `RecordCards` and `HowItWorks` are new, one per file. `index.css` gets new classes only (`.howto*`, `.seg*`, `.cards*`, `.rcard*`, `.tip*`, `.storm-square--selected`), using existing tokens.
+
+### Storm inspection (Requirement 16)
+
+`useStorm` result shape becomes:
+
+```js
+{ ok, status, ms, tags, delayed, removed, body, error }
+// body: parsed JSON, or the response text when JSON.parse fails; null on network failure
+// error: err.message on network failure, otherwise null
+```
+
+The body is read with `res.text()` (already awaited today) and parsed with the same try/catch the Try_Tab uses. `summary` is unchanged. Memory is bounded: 20 results of at most 50 records.
+
+`TryTab` holds `manual` (the last Summon response, or null) and `selected` (index or null). The response shown is derived, not stored twice:
+
+```js
+const lastStorm = storm.results[storm.results.length - 1] ?? null;
+const shown = selected != null ? storm.results[selected]
+            : stormTouched ? lastStorm        // storm ran after the last Summon
+            : manual;
+```
+
+- `stormTouched` is set when a storm starts and cleared by Summon, so the most recent action wins. A manual Summon sets `manual`, sets `selected = null` and clears `stormTouched`, so the viewer shows the Summon result.
+- Starting a storm sets `selected = null`; the viewer follows the latest completed request live while it runs, and keeps the last completed one after done or cancelled.
+- When `url` changes, `useStorm` resets its results; `TryTab` also resets `selected` and `stormTouched` in an effect keyed on `url`.
+- The empty "Nothing summoned yet" state shows only when `shown` is null and nothing is loading. A cancelled storm with zero completed requests falls back to `manual` or the empty state.
+
+A Storm_Result and a Summon response are normalised to one shape for `ResponseViewer`: `{ ok, status, statusText, ms, chaosHeader, body, error }` (`tags` maps to `chaosHeader`; `'none'` for the network failure case is not shown, as today).
+
+`StormStrip` props gain `selected` and `onSelect(index)`. Each square is `<button type="button" className="storm-square ..." aria-pressed={selected === i} aria-label={describe(...)} onClick>`; Enter and Space work natively. Empty squares are `disabled`. The selected square gets `.storm-square--selected` (2 px purple ring plus outer glow, using `--focus-ring`-style tokens, not colour alone: the ring is wider than the delayed border). The `<li>` wrapper stays so the list semantics remain; the button is its child.
+
+### Response_Viewer and view toggle (Requirement 18)
+
+```jsx
+<ResponseViewer response={shown} schema={endpoint.schema} view={view} onViewChange={setView} />
+```
+
+- `view` state lives in `TryTab` (`useState('json')`), so it persists for the session while the tab is mounted and across Summon, storm squares and storm results.
+- The View_Toggle is two buttons in a `div role="group" aria-label="Response view"` with `aria-pressed`; "JSON" is pressed by default. (Buttons with `aria-pressed` are used rather than `radiogroup`, which would need roving arrow-key handling.)
+- Cards are shown only when `view === 'cards'`, `response.ok`, no network `error`, and `toRecordList(body).length > 0`. Otherwise the JSON or error view is rendered, the toggle stays visible, and a short muted note "Cards need a successful object or array response" appears next to it.
+- `RecordCards` renders `toRecordList(body).slice(0, 50)` in a CSS grid (`repeat(auto-fill, minmax(220px, 1fr))`) and a note "N more records hidden (showing 50)" when the array is longer. Each card iterates `cardFields(record, schema)`:
+  - `kind: 'image'` renders `<img src loading="lazy" alt={`${key} of record ${n}`} />` in a fixed-height box with `object-fit: cover`, and `onError` swaps in a small "image failed" text so a dead URL does not leave an empty box.
+  - `kind: 'value'` renders `<div class="rcard__row"><span class="rcard__label">key</span><span class="rcard__value mono">text</span></div>`, where `text` is the string itself, `String(value)` for scalars, or `JSON.stringify(value)` for objects and arrays. `.rcard__value` uses `overflow: hidden; text-overflow: ellipsis; white-space: nowrap` and a `title` attribute with the full text.
+  - `kind: 'vanished'` renders a row with the label, faded text "👻 vanished", `opacity: .55` and a dashed border. The emoji is `aria-hidden`; the visible text "vanished" stays readable by screen readers.
+- Image `src` values are only rendered when they pass `isImageUrl` or have schema type `avatar`/`image` and begin with `http://` or `https://`; other strings are rendered as text. React sets `src` as an attribute, so no `javascript:` URL is ever used.
+
+### Records helper (`lib/records.js`)
+
+```js
+export function isImageUrl(value) // boolean
+export function toRecordList(body) // object[]
+export function cardFields(record, schema) // [{ key, type, value, kind }]
+```
+
+- `isImageUrl`: returns false unless `typeof value === 'string'`. Parse with `new URL(value)` in try/catch; protocol must be `http:` or `https:`. True if `pathname` (lower-cased) matches `/\.(png|jpe?g|gif|webp|svg)$/`, or `hostname` is `picsum.photos`, `loremflickr.com` or `avatars.githubusercontent.com`, or the hostname is `cdn.jsdelivr.net` and `pathname` starts with `/gh/faker-js`.
+- `toRecordList`: array gives its plain-object elements (`v !== null && typeof v === 'object' && !Array.isArray(v)`); plain object gives `[body]`; anything else gives `[]`.
+- `cardFields`: `schemaKeys = Object.keys(schema ?? {})`; for each, `type = schema[key]` and `kind = 'vanished'` when `!Object.hasOwn(record, key)`. Otherwise `kind = 'image'` when the value is a string and either `isImageUrl(value)` or (`type` is `avatar` or `image` and the value starts with `http://` or `https://`), else `'value'`. Extra record keys follow with `type: null`. Vanished entries carry `value: undefined`. Type names are compared lower-cased because the Backend accepts them case-insensitively.
+
+### Storage helper (`lib/storage.js`)
+
+```js
+export function safeGet(key, storage = defaultStorage()) // string|null
+export function safeSet(key, value, storage = defaultStorage()) // boolean
+```
+
+`defaultStorage()` returns `globalThis.localStorage` inside try/catch (access itself can throw in privacy modes) and `null` when missing, so the module also loads under `node --test` where no `localStorage` exists. Every call is wrapped in try/catch.
+
+### How it works strip (Requirement 17)
+
+`HowItWorks` is rendered by `MainPanel` directly above `<Tabs>`, only when an endpoint is selected. State: `useState(() => safeGet(KEY) !== '1')` for visible, where `KEY = 'ghost-api:howItWorksDismissed'`. Dismiss sets state false and calls `safeSet(KEY, '1')`; when storage fails the state alone hides it for the session. Markup: a `section.howto` with `aria-label="How it works"`, an `ol` of three `li` steps with `ArrowRight` icons (`aria-hidden`) between them, and a `button` with `aria-label="Dismiss how it works"` and the `X` icon. CSS: `display: flex; align-items: center; gap: 12px; flex-wrap: wrap`, `.card`-like surface, 13 px text, steps `white-space: nowrap` only above 1200 px so the row fits at 1280 px with the 280 px sidebar and wraps below that. The strip holds its state in `MainPanel`'s child, which stays mounted across tab switches because it sits outside the keyed tab panel.
+
+### Fresh tooltip (Requirement 19)
+
+The existing `label.toggle` in `TryTab` is wrapped in `span.tip-wrap` (position: relative) with a sibling `span#try-fresh-tip.tip[role="tooltip"]`. The checkbox gets `aria-describedby="try-fresh-tip"`. The tooltip is always in the DOM (so `aria-describedby` resolves) and shown by CSS: `.tip-wrap:hover .tip, .tip-wrap:focus-within .tip { opacity: 1; transform: translateY(0); visibility: visible }`. Hidden state uses `opacity: 0; visibility: hidden`, so it is not announced twice. Escape: a `keydown` handler on `.tip-wrap` sets `tipDismissed` state, which adds `.tip--dismissed` (forces hidden) until the next `mouseleave` or `blur`. Transition is opacity and transform only, removed in the `prefers-reduced-motion: reduce` block. The tooltip is placed above the toggle and clamped with `max-width: 280px` so it stays inside the panel.
+
+### Polish-pass tests
+
+`records.test.js` and `storage.test.js` use `node:test` and `node:assert/strict`. They cover: image URLs by extension and case, query strings, known hosts, `cdn.jsdelivr.net` with and without `/gh/faker-js`, non-http protocols, non-strings; `toRecordList` for array, mixed array, object, null, string; `cardFields` ordering, vanished, image by schema type, extras after schema fields, null schema; `safeGet`/`safeSet` with a working fake storage, a throwing storage, `null` and `undefined` storage under `node --test` (no global `localStorage`). Components stay unverified by unit tests and are covered by the final headless-browser drive.
+
 ## Error Handling
 
 - Every Api_Client failure is an `ApiError`. Views display `error.message`; the Create_Modal also reads `error.code === 'CONFLICT'` (slug field message) and `error.details.allowedTypes` (listed inline).

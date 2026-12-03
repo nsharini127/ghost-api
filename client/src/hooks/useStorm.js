@@ -34,22 +34,35 @@ export function useStorm(url) {
       let result;
       try {
         const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
-        await res.text();
+        const text = await res.text();
+        const ms = Math.round(performance.now() - began);
+        let body;
+        try {
+          body = JSON.parse(text);
+        } catch {
+          body = text;
+        }
         const tagText = res.headers.get('X-Ghost-Chaos') || 'none';
         const tags = parseChaosTags(tagText);
         result = {
           ok: res.ok,
           status: res.status,
-          ms: Math.round(performance.now() - began),
+          statusText: res.statusText,
+          ms,
+          body,
+          error: null,
           delayed: tags.some((t) => t.kind === 'delay'),
           removed: tags.filter((t) => t.kind === 'missing').reduce((n, t) => n + t.value, 0),
           tags: tagText,
         };
-      } catch {
+      } catch (err) {
         if (controller.signal.aborted) return;
         result = {
           ok: false,
           status: 0,
+          statusText: '',
+          body: null,
+          error: err?.message || 'The request failed before a response arrived.',
           ms: Math.round(performance.now() - began),
           delayed: false,
           removed: 0,

@@ -204,6 +204,108 @@
         "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
         "timestamp": 1796324533602
       }
+    ],
+    "13. Add the records and storage helpers with unit tests": [
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325407080
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325412086
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325534658
+      }
+    ],
+    "14. Implement Haunt Storm inspection and the Response_Viewer": [
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325407282
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325535048
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325706792
+      }
+    ],
+    "15. Add the JSON and Cards view toggle with record cards": [
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325407448
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325707220
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325789862
+      }
+    ],
+    "16. Add the Fresh data tooltip": [
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325407529
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325790129
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325850939
+      }
+    ],
+    "17. Add the How it works strip": [
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325407591
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325851165
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325914316
+      }
+    ],
+    "18. Final verification: tests, build, smoke check and headless UI drive": [
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325407678
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796325914714
+      },
+      {
+        "executionId": "75428d70-fcab-459f-ad92-482b63672a7f",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796326294053
+      }
     ]
   }
 }

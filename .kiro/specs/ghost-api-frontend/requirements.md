@@ -30,7 +30,17 @@ The Ghost API Dashboard is a React single-page application in `client/` that let
 - **Cold_Start_Overlay**: The full-screen overlay shown while the Backend health check is not answering.
 - **Health_Indicator**: The status dot in the header showing Alive or Waking.
 - **Reduced_Motion**: The user setting `prefers-reduced-motion: reduce`.
-- **Pure_Helpers**: The DOM-free modules in `client/src/lib/` (chaos-tag parser, slug and field-name validators, curl builder, JSON tokenizer).
+- **Pure_Helpers**: The DOM-free modules in `client/src/lib/` (chaos-tag parser, slug and field-name validators, curl builder, JSON tokenizer, Records_Helper, Storage_Helper).
+- **Storm_Result**: The record kept for one Haunt_Storm request: `ok`, `status`, `ms`, `tags`, `delayed`, `removed`, `body` (parsed JSON, or text when the body is not JSON) and `error` (the failure message for a network failure, otherwise null).
+- **Response_Viewer**: The region of the Try_Tab below the controls that shows one response: status pill, latency in ms, Chaos_Chips and the body.
+- **Selected_Square**: The Storm_Strip square the user has chosen for inspection.
+- **How_It_Works_Strip**: The one-row banner above the tabs in the Main_Panel describing the three steps of using the Dashboard.
+- **View_Toggle**: The segmented control in the Response_Viewer that switches between the "JSON" view and the "Cards" view.
+- **Record_Card**: A small card in the Cards view that shows one record.
+- **Vanished_Placeholder**: The faded, dashed-border "👻 vanished" entry shown on a Record_Card for a field that the Endpoint schema defines and the record lacks.
+- **Records_Helper**: The module `client/src/lib/records.js` exporting `isImageUrl`, `toRecordList` and `cardFields`.
+- **Storage_Helper**: The module `client/src/lib/storage.js` exporting `safeGet` and `safeSet`, which access `localStorage` without throwing.
+- **Fresh_Tooltip**: The tooltip attached to the "Fresh data" toggle in the Try_Tab.
 
 ## Requirements
 
@@ -244,3 +254,85 @@ The Ghost API Dashboard is a React single-page application in `client/` that let
 3. WHEN `npm run build` completes, THE Backend started with an empty `DATABASE_URL` SHALL serve `client/dist/index.html` at `/` and for non-API paths.
 4. WHEN the smoke script runs against the built Backend, THE smoke script SHALL exercise health, field types, endpoint creation, a mock call with chaos headers, 20 sequential mock calls, a chaos PATCH, log listing, log clearing and endpoint deletion, and SHALL exit with a non-zero code on any failed check.
 5. WHEN `npm test` runs at the repository root, THE test runner SHALL pass with the client test files included.
+
+### Requirement 16: Haunt Storm inspection
+
+**User Story:** As a developer, I want to click any square of a Haunt Storm and see that request's response, so that I can find out exactly what a failing or haunted request returned.
+
+#### Acceptance Criteria
+
+1. THE Storm_Strip SHALL render each of the 20 squares as a `button` element that is reachable with the Tab key and activated with Enter or Space.
+2. WHEN the user activates a square that holds a Storm_Result, THE Storm_Strip SHALL mark that square as the Selected_Square, set `aria-pressed="true"` on it and `aria-pressed="false"` on all other squares, and show a visible highlight on it.
+3. WHEN a Selected_Square exists, THE Response_Viewer SHALL show that request's status pill, latency in ms, Chaos_Chips and body, where the body is the parsed JSON, the text, or the network error message.
+4. WHEN the user activates the Selected_Square again, THE Storm_Strip SHALL clear the selection and THE Response_Viewer SHALL return to the last completed request.
+5. THE useStorm hook SHALL keep one Storm_Result per completed request for the duration of the storm.
+6. WHEN a Haunt_Storm finishes or is cancelled and at least one request completed, THE Response_Viewer SHALL show the last completed request unless a Selected_Square exists.
+7. WHEN the user activates "Summon", THE Response_Viewer SHALL show the Summon response and THE Storm_Strip SHALL clear the Selected_Square.
+8. WHEN a Haunt_Storm starts, THE Storm_Strip SHALL clear the Selected_Square.
+9. WHEN a Haunt_Storm has completed at least one request, THE Response_Viewer SHALL NOT show the "Nothing summoned yet" state.
+10. WHILE a square holds no Storm_Result, THE Storm_Strip SHALL render that square as a disabled button.
+
+### Requirement 17: How it works strip
+
+**User Story:** As a first-time visitor, I want a short explanation of the three steps, so that I understand the product without reading documentation.
+
+#### Acceptance Criteria
+
+1. THE Main_Panel SHALL render the How_It_Works_Strip above the tabs, containing the text "1) Define a schema", "2) Get a live mock URL" and "3) Add chaos to test how your frontend survives slow, broken APIs" in that order, separated by arrows.
+2. THE How_It_Works_Strip SHALL lay out its three steps in one row at a viewport width of 1280 px and SHALL wrap onto further lines when the available width is too small.
+3. THE How_It_Works_Strip SHALL contain a dismiss button with an `aria-label`.
+4. WHEN the user activates the dismiss button, THE Main_Panel SHALL hide the How_It_Works_Strip and THE Storage_Helper SHALL store the dismissal under the key `ghost-api:howItWorksDismissed`.
+5. WHEN the Dashboard loads and the Storage_Helper reads the stored dismissal, THE Main_Panel SHALL hide the How_It_Works_Strip.
+6. IF `localStorage` is unavailable or throws, THEN THE Main_Panel SHALL show the How_It_Works_Strip on load and SHALL hide it for the rest of the session after the user dismisses it.
+7. WHILE no Endpoint is selected, THE Main_Panel SHALL show the empty or loading state without the How_It_Works_Strip.
+
+### Requirement 18: Response view toggle and record cards
+
+**User Story:** As a developer, I want to see responses as cards as well as raw JSON, so that I can see how my UI would render the data, including fields that chaos removed.
+
+#### Acceptance Criteria
+
+1. THE Response_Viewer SHALL render a View_Toggle with the options "JSON" and "Cards", exposed as a `radiogroup` with one `radio` per option or as buttons with `aria-pressed`.
+2. WHEN the Try_Tab mounts, THE View_Toggle SHALL select "JSON".
+3. WHEN the user selects an option, THE Response_Viewer SHALL apply it to every response shown until the Try_Tab unmounts.
+4. WHILE "Cards" is selected and the response body is an array of objects or a single object, THE Response_Viewer SHALL render one Record_Card per record.
+5. WHEN a record field value is a string for which `isImageUrl` returns true, or the Endpoint schema type of that field is `avatar` or `image` and the value is a string URL, THE Record_Card SHALL render the value as an `img` element with `loading="lazy"` and a non-empty `alt` attribute.
+6. THE Record_Card SHALL render every other field as a row with the field name as label and the value in a monospace font, truncated with an ellipsis when it exceeds the row width.
+7. WHEN the Endpoint schema defines a field and the record lacks that key, THE Record_Card SHALL render a Vanished_Placeholder for that field.
+8. THE Record_Card SHALL list fields in Endpoint schema order, followed by record keys that are not in the schema.
+9. IF the response is a network failure, the status is not 2xx, or the body is not an object or an array of objects, THEN THE Response_Viewer SHALL show the JSON or error view regardless of the View_Toggle selection.
+10. THE Response_Viewer SHALL render at most 50 Record_Cards and SHALL show a note stating how many records are hidden when the array holds more.
+11. THE Response_Viewer SHALL render nested object and array values in a Record_Card as single-line JSON text.
+12. WHILE a Haunt_Storm request is shown in the Response_Viewer, THE Response_Viewer SHALL apply the View_Toggle the same way as for a Summon response.
+
+### Requirement 19: Fresh data tooltip
+
+**User Story:** As a user, I want to know what the "Fresh data" toggle does, so that I can choose it deliberately.
+
+#### Acceptance Criteria
+
+1. THE Fresh_Tooltip SHALL contain the text "Off: stable seeded records (same data every call). On: adds ?fresh=true for brand-new random data each request."
+2. WHEN the user hovers the "Fresh data" toggle, THE Fresh_Tooltip SHALL become visible.
+3. WHEN the "Fresh data" toggle receives keyboard focus, THE Fresh_Tooltip SHALL become visible.
+4. WHEN the pointer leaves the toggle and the toggle does not have focus, THE Fresh_Tooltip SHALL become hidden.
+5. WHEN the user presses Escape while the Fresh_Tooltip is visible, THE Fresh_Tooltip SHALL become hidden.
+6. THE "Fresh data" toggle input SHALL reference the Fresh_Tooltip through `aria-describedby`, and THE Fresh_Tooltip SHALL have `role="tooltip"`.
+7. WHILE Reduced_Motion is active, THE Fresh_Tooltip SHALL appear without animation.
+
+### Requirement 20: Records and storage helpers
+
+**User Story:** As a developer, I want the card and storage logic isolated and tested, so that regressions are caught by `npm test`.
+
+#### Acceptance Criteria
+
+1. WHEN `isImageUrl` receives an http or https URL string whose path ends in `png`, `jpg`, `jpeg`, `gif`, `webp` or `svg` (case-insensitive, query string ignored), THE Records_Helper SHALL return true.
+2. WHEN `isImageUrl` receives an http or https URL on the host `picsum.photos`, `loremflickr.com`, `avatars.githubusercontent.com` or `cdn.jsdelivr.net` with a path starting `/gh/faker-js`, THE Records_Helper SHALL return true.
+3. WHEN `isImageUrl` receives a non-string, an empty string, a non-http(s) URL or any other URL, THE Records_Helper SHALL return false.
+4. WHEN `toRecordList` receives an array, THE Records_Helper SHALL return its elements that are plain objects; WHEN it receives a plain object, THE Records_Helper SHALL return a list containing that object; WHEN it receives any other value, THE Records_Helper SHALL return an empty list.
+5. WHEN `cardFields(record, schema)` is called, THE Records_Helper SHALL return an ordered list of `{ key, type, value, kind }` with the schema fields first in schema order and the extra record keys after them in record order.
+6. THE Records_Helper SHALL set `kind` to `vanished` for a schema field absent from the record, `image` for a string value that passes `isImageUrl` or for a string value of a schema field with type `avatar` or `image`, and `value` otherwise.
+7. WHEN `schema` is null or undefined, THE Records_Helper SHALL return the record keys with `type` null.
+8. WHEN `safeGet(key, storage)` is called with a storage whose `getItem` throws, or with a missing storage, THE Storage_Helper SHALL return null.
+9. WHEN `safeSet(key, value, storage)` is called with a storage whose `setItem` throws, or with a missing storage, THE Storage_Helper SHALL return false, and otherwise SHALL store the value and return true.
+10. WHEN `storage` is omitted, THE Storage_Helper SHALL use `globalThis.localStorage` if accessing it does not throw.
+11. THE Records_Helper and THE Storage_Helper SHALL import no JSX, React or Vite-only modules.

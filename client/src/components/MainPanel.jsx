@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Ghost, ScrollText, Skull, Zap } from 'lucide-react';
 import ChaosTab from './ChaosTab.jsx';
 import EmptyState from './EmptyState.jsx';
+import HowItWorks from './HowItWorks.jsx';
 import LogsTab from './LogsTab.jsx';
 import Tabs from './Tabs.jsx';
 import TryTab from './TryTab.jsx';
@@ -80,6 +81,8 @@ export default function MainPanel({ endpoint, loading, onUpdate }) {
           </div>
         </div>
       </header>
+
+      <HowItWorks />
 
       <Tabs tabs={TABS} active={tab} onChange={setTab} idPrefix="panel" />
 
