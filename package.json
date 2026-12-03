@@ -1,0 +1,29 @@
+{
+  "name": "ghost-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ghost API: mock REST endpoints with chaos mode",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch server/index.js",
+    "dev:client": "npm run dev --prefix client",
+    "test": "node --test",
+    "build": "npm install --prefix client --include=dev && npm run build --prefix client",
+    "start": "node server/index.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@faker-js/faker": "^9.9.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0"
+  }
+}

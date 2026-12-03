@@ -6,15 +6,15 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
 
 ## Tasks
 
-- [ ] 1. Scaffold project, config and error helpers
-  - [ ] 1.1 Create root `package.json` and install dependencies
+- [x] 1. Scaffold project, config and error helpers
+  - [x] 1.1 Create root `package.json` and install dependencies
     - Set `"type": "module"` and the scripts `dev`, `dev:client`, `test`, `build`, `start` exactly as defined in tech.md
     - Add dependencies `express@4`, `pg`, `@faker-js/faker@9`, `cors`, `express-rate-limit`, `dotenv`; add devDependency `fast-check`
     - `test` script: `node --test` with test files listed explicitly (start with the files created in this plan)
     - Ensure `.gitignore` covers `node_modules` and `.env`
     - _Requirements: 1.1, 13.11_
 
-  - [ ] 1.2 Create `server/config.js` and `server/lib/errors.js`
+  - [x] 1.2 Create `server/config.js` and `server/lib/errors.js`
     - `config.js`: export `LIMITS`, `DEFAULTS`, `PORT` (default 3001) as in the design
     - `errors.js`: `HttpError(status, code, message, details?)` and `asyncHandler`
     - Create empty directories `server/lib`, `server/repo`, `server/routes`, `server/db`, `server/tests` (with files as later tasks add them)
