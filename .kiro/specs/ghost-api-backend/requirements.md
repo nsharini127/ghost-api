@@ -221,4 +221,4 @@ Ghost API is a mock REST backend for frontend developers. The Backend is a Node 
 8. THE test suites SHALL verify 409 on duplicate slug, and 400 on invalid Schema and on invalid JSON.
 9. THE test suites SHALL verify that `errorRate` 100 always returns a Simulated_Error and that `missingFieldRate` 100 keeps only `id` fields.
 10. THE test suites SHALL verify that the configured delay is applied, that preview ignores chaos, and that logs are recorded and cleared.
-11. THE `npm test` script SHALL list the test files explicitly.
+11. THE `npm test` script SHALL run plain `node --test`, relying on Node's built-in test discovery.

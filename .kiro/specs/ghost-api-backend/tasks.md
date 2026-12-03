@@ -2,7 +2,7 @@
 
 ## Overview
 
-JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice first: scaffold, Memory_Repo, Generator, then `GET /api/mock/:slug` working end-to-end with stable data and no chaos. Validation, the Management API, chaos, logging, Postgres, seed data, static client and rate limiting follow. Property tests use `fast-check` inside `node:test` (about 100 runs for pure properties, 20-25 for HTTP properties, delays of 50-100 ms) so `npm test` stays within a few seconds. Each test file starts one app with `createApp` and `app.listen(0)` in `before` and closes it in `after`. Every new test file is added to the explicit file list in the root `test` script.
+JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice first: scaffold, Memory_Repo, Generator, then `GET /api/mock/:slug` working end-to-end with stable data and no chaos. Validation, the Management API, chaos, logging, Postgres, seed data, static client and rate limiting follow. Property tests use `fast-check` inside `node:test` (about 100 runs for pure properties, 20-25 for HTTP properties, delays of 50-100 ms) so `npm test` stays within a few seconds. Each test file starts one app with `createApp` and `app.listen(0)` in `before` and closes it in `after`. The root `test` script stays plain `node --test` and relies on Node's built-in test discovery, so new test files need no registration.
 
 ## Tasks
 
@@ -10,7 +10,7 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
   - [x] 1.1 Create root `package.json` and install dependencies
     - Set `"type": "module"` and the scripts `dev`, `dev:client`, `test`, `build`, `start` exactly as defined in tech.md
     - Add dependencies `express@4`, `pg`, `@faker-js/faker@9`, `cors`, `express-rate-limit`, `dotenv`; add devDependency `fast-check`
-    - `test` script: `node --test` with test files listed explicitly (start with the files created in this plan)
+    - `test` script: plain `node --test` (Node's built-in test discovery works on Windows; test files are not listed explicitly)
     - Ensure `.gitignore` covers `node_modules` and `.env`
     - _Requirements: 1.1, 13.11_
 
@@ -91,32 +91,32 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
     - Lets `npm run dev` serve the mock route early; task 11 replaces it with the final version
     - _Requirements: 1.3, 1.4, 1.8_
 
-  - [ ]* 4.3 Write property test for returned record count
+  - [x]* 4.3 Write property test for returned record count
     - **Property 23: Returned record count follows the `count` parameter**
     - **Validates: Requirements 8.2, 8.3, 8.4**
     - File: `server/tests/mock-routes.test.js` (HTTP, 20-25 runs, one shared app)
 
-  - [ ]* 4.4 Write property test for single-record lookup
+  - [x]* 4.4 Write property test for single-record lookup
     - **Property 24: Single-record lookup matches the collection**
     - **Validates: Requirements 8.6**
 
-  - [ ]* 4.5 Write property test for invalid ids
+  - [x]* 4.5 Write property test for invalid ids
     - **Property 25: Out-of-range or non-integer ids are rejected**
     - **Validates: Requirements 8.7**
 
-  - [ ]* 4.6 Write property test for unknown slugs
+  - [x]* 4.6 Write property test for unknown slugs
     - **Property 26: Unknown slugs are always 404**
     - **Validates: Requirements 8.8**
 
-  - [ ]* 4.7 Write property test for response headers
+  - [x]* 4.7 Write property test for response headers
     - **Property 27: Mock responses always carry required headers**
     - **Validates: Requirements 8.9, 8.10**
 
-  - [ ]* 4.8 Write unit tests for the mock route
+  - [x]* 4.8 Write unit tests for the mock route
     - `Access-Control-Allow-Origin` header, count cap at 50, 400 for invalid `count`, `fresh=true` differs from stable output, single record equals the collection record
     - _Requirements: 13.1, 13.5, 13.6, 13.7_
 
-- [ ] 5. Checkpoint - mock route works end-to-end
+- [x] 5. Checkpoint - mock route works end-to-end
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Input validation
@@ -277,7 +277,7 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
 
 - [ ] 12. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
-  - Confirm every test file is listed in the root `test` script
+  - Confirm the root `test` script is plain `node --test` and discovers every test file under `server/tests`
 
 ## Notes
 

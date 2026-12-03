@@ -15,7 +15,7 @@ inclusion: always
 ## Root package.json scripts (keep these names)
 - `dev`: `node --watch server/index.js` (API on :3001)
 - `dev:client`: `npm run dev --prefix client` (Vite on :5173, proxies `/api` to :3001)
-- `test`: `node --test` with test files listed explicitly (globs are unreliable on Windows)
+- `test`: plain `node --test`, relying on Node's built-in test discovery (works on Windows); test files do not need to be listed explicitly
 - `build`: `npm install --prefix client --include=dev && npm run build --prefix client` (`--include=dev` because Render sets NODE_ENV=production)
 - `start`: `node server/index.js`
 

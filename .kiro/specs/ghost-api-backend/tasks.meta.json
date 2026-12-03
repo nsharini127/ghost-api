@@ -100,6 +100,90 @@
         "chatSessionId": "sess_518f805e-119d-43ae-b679-fdca81cdb35c",
         "timestamp": 1796314671221
       }
+    ],
+    "5. Checkpoint - mock route works end-to-end": [
+      {
+        "executionId": "a01a5203-74dd-4716-a801-f7fec53e5e4f",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796314805286
+      },
+      {
+        "executionId": "a01a5203-74dd-4716-a801-f7fec53e5e4f",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796314849022
+      }
+    ],
+    "4.3 Write property test for returned record count": [
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315164797
+      },
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315330942
+      }
+    ],
+    "4.4 Write property test for single-record lookup": [
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315165660
+      },
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315331428
+      }
+    ],
+    "4.5 Write property test for invalid ids": [
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315165935
+      },
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315332730
+      }
+    ],
+    "4.6 Write property test for unknown slugs": [
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315166899
+      },
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315333296
+      }
+    ],
+    "4.7 Write property test for response headers": [
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315167258
+      },
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315334086
+      }
+    ],
+    "4.8 Write unit tests for the mock route": [
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315167708
+      },
+      {
+        "executionId": "5e056e3f-d356-43c4-b364-93b46cf292d4",
+        "chatSessionId": "sess_12219186-c30a-449e-8a3e-f34bab75285c",
+        "timestamp": 1796315334677
+      }
     ]
   }
 }

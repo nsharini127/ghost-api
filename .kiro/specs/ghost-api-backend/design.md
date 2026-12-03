@@ -535,7 +535,7 @@ test('generateRecords prefix property', () => {
 
 Each of the 32 Correctness Properties above is implemented as exactly one `fast-check` property test. Properties over pure functions (`generateRecords`, `validate*`, `rollError`, `applyFieldRemoval`, `buildChaosTags`) are tested directly against the function with generated inputs and, where the function depends on randomness, an injectable RNG (`fc.float({ min: 0, max: 1 })` supplying the draw) so the test is deterministic given the generated draw value. Properties over Repo behavior (listing, log retention, cascade delete) run against `repo/memory.js` directly, generating random sequences of create/update/delete/log operations with `fc.array`/`fc.record`. Properties over HTTP behavior (status codes, headers, 404s) run through `fetch` against the running test app, with generated inputs for the varying part (count, id, slug strings, chaos values) and fixed setup for the rest.
 
-**Test file organization** (all listed explicitly in the root `test` script per Req 13.11 and tech.md):
+**Test file organization** (all discovered by the plain `node --test` root `test` script per Req 13.11 and tech.md):
 
 - `server/tests/generator.test.js` — Properties 7, 8, 9, 10, 11, 12 (Req 13.2, 13.3)
 - `server/tests/validate.test.js` — Properties 13-21
