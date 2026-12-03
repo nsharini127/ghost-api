@@ -1,0 +1,18 @@
+# Render Blueprint: one free Node web service serving the API (and, once
+# client/ exists, the built dashboard from client/dist on the same origin).
+services:
+  - type: web
+    name: ghost-api
+    runtime: node
+    plan: free
+    # No client/ yet, so only install server dependencies. When the React
+    # client is added, change this to: npm ci && npm run build
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Without DATABASE_URL the server uses the in-memory repo. Add
+      # DATABASE_URL in the Render dashboard later to switch to Postgres.
