@@ -1,13 +1,14 @@
 # Render Blueprint: one free Node web service serving the API (and, once
-# client/ exists, the built dashboard from client/dist on the same origin).
+# the built dashboard from client/dist on the same origin).
 services:
   - type: web
     name: ghost-api
     runtime: node
     plan: free
-    # No client/ yet, so only install server dependencies. When the React
-    # client is added, change this to: npm ci && npm run build
-    buildCommand: npm ci
+    # Install server deps, then the root build script installs client deps
+    # (including dev deps, since Render sets NODE_ENV=production) and runs
+    # vite build into client/dist.
+    buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true

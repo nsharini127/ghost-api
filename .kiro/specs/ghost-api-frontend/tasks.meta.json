@@ -1,0 +1,209 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Scaffold the Vite + React client": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322656086
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322665635
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322859476
+      }
+    ],
+    "2. Implement pure helpers and their unit tests": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322656368
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322865006
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322983743
+      }
+    ],
+    "3. Implement the Api_Client and core hooks": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322656804
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322865428
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322984071
+      }
+    ],
+    "4. Build the theme, app shell, header and cold-start overlay": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322656992
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322990891
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323153334
+      }
+    ],
+    "5. Implement endpoint list, selection and delete": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322657186
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323153672
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323270535
+      }
+    ],
+    "6. Implement the Create endpoint modal and Schema_Builder": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322657389
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323271121
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323400707
+      }
+    ],
+    "7. Implement the Main_Panel, tabs and Try it tab": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322657883
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323401195
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323578972
+      }
+    ],
+    "8. Implement Haunt Storm": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322658147
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323579331
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323686806
+      }
+    ],
+    "9. Implement the Chaos tab": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322658367
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323687102
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323803026
+      }
+    ],
+    "10. Implement the Logs tab": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322658631
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323803546
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323911629
+      }
+    ],
+    "11. Accessibility and motion polish pass": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322658896
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796323912014
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796324246358
+      }
+    ],
+    "12. Update deploy config, build, and run the scripted smoke check": [
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796322659192
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796324269678
+      },
+      {
+        "executionId": "b1c39f39-b65a-4abb-832e-32d47dd233a3",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796324533602
+      }
+    ]
+  }
+}
