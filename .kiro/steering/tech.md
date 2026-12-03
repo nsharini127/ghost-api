@@ -9,7 +9,7 @@ inclusion: always
 - Backend: Node 20+, Express 4 (not 5), `pg`, `@faker-js/faker` v9, `cors`, `express-rate-limit`, `dotenv`.
 - Frontend: React + Vite + Tailwind CSS v4 (`@tailwindcss/vite` plugin, `@import "tailwindcss";` in CSS) + `lucide-react`. No component libraries, no state libraries.
 - Database: hosted Postgres (Neon) via `DATABASE_URL`. If `DATABASE_URL` is unset, the server falls back to an in-memory store with the same interface (local dev + tests need no database).
-- Tests: Node's built-in `node:test` + `assert`, using global `fetch` against `app.listen(0)`. No Jest/Mocha/supertest.
+- Tests: Node's built-in `node:test` + `assert`, using global `fetch` against `app.listen(0)`. No Jest/Mocha/supertest. Property-based tests may use `fast-check` (the only allowed extra dev dependency for tests), run inside `node:test` with about 100 runs per property so `npm test` stays fast.
 - Deploy: one Render web service. Express serves `client/dist` and the API from the same origin.
 
 ## Root package.json scripts (keep these names)
