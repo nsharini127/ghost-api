@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import SchemaBuilder from './SchemaBuilder.jsx';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { api } from '../lib/api.js';
-import { TEMPLATES, templateRows } from '../lib/templates.js';
+import { TEMPLATES, templateRows, uniqueTemplateIdentity } from '../lib/templates.js';
 import {
   MAX_RECORDS,
   SLUG_MAX_LEN,
@@ -19,7 +19,7 @@ const newRow = (name = '', type = 'string') => ({ key: `row-${++rowCounter}`, na
 const defaultRows = () => [newRow('id', 'id'), newRow('name', 'name'), newRow('email', 'email')];
 
 // Mounted only while open. fieldTypes: { status, types }.
-export default function CreateModal({ fieldTypes, onClose, onCreated }) {
+export default function CreateModal({ fieldTypes, existingSlugs = [], onClose, onCreated }) {
   const ref = useRef(null);
   const titleId = useId();
   const [name, setName] = useState('');
@@ -58,10 +58,13 @@ export default function CreateModal({ fieldTypes, onClose, onCreated }) {
   };
 
   const applyTemplate = (template) => {
-    const nextName = template.name;
+    const identity =
+      template.id === 'blank'
+        ? { name: template.name, slug: suggestSlug(template.name) }
+        : uniqueTemplateIdentity({ name: template.name, slug: suggestSlug(template.name) }, existingSlugs);
     setTemplateId(template.id);
-    setName(nextName);
-    if (!slugEdited) setSlug(suggestSlug(nextName));
+    setName(identity.name);
+    if (!slugEdited) setSlug(identity.slug);
     // New row keys also reset the per-row touched state in SchemaBuilder.
     setRows(templateRows(template, () => `row-${++rowCounter}`));
     setSubmitAttempted(false);

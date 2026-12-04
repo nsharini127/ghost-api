@@ -190,6 +190,13 @@ Build the React dashboard in `client/` bottom-up: scaffold, pure helpers with un
   - Stop only the server and Edge processes this task started, by recorded PID tree, and delete the temp script and profile directory; fix any failure found and rerun the failed step.
   - _Requirements: 21.2, 21.3, 21.6, 21.7, 22.1, 22.3, 22.4, 22.6, 22.9, 23.1, 23.2, 24.6, 24.7, 25.2, 25.6, 25.7, 26.1, 26.4, 27.2, 28.2, 28.4, 28.6_
 
+- [x] 29. Make template slugs unique in the Create modal
+  - In `client/src/lib/templates.js` add the pure helper `uniqueTemplateIdentity({ name, slug }, existingSlugs)` returning `{ name, slug }`: unchanged when the slug is unused, else `my-<slug>` / `My <Name>`, then `my-<slug>-2` / `My <Name> 2`, `-3`, and so on until unused; trim the base so the slug is at most 40 characters and passes `validateSlug`; accept `existingSlugs` as an array or a `Set`.
+  - In `CreateModal.jsx` add the prop `existingSlugs`, and in `applyTemplate` pass the template name and `suggestSlug(name)` through the helper for every template except Blank; pass `endpoints.map((e) => e.slug)` from `App.jsx` (from `useEndpoints`).
+  - Add unit tests in `client/src/lib/templates.test.js` for: no collision, one collision, a chain to `-2` and `-3`, the 40-character cap, the Blog posts template, and `existingSlugs` given as an array and as a `Set`.
+  - Run `npm test` and `npm run build` at the repository root and confirm both pass.
+  - _Requirements: 25.10, 25.11, 25.12_
+
 ## Notes
 
 - All tasks are required; none are optional.
@@ -228,7 +235,8 @@ Build the React dashboard in `client/` bottom-up: scaffold, pure helpers with un
     { "id": 23, "tasks": ["25"] },
     { "id": 24, "tasks": ["26"] },
     { "id": 25, "tasks": ["27"] },
-    { "id": 26, "tasks": ["28"] }
+    { "id": 26, "tasks": ["28"] },
+    { "id": 27, "tasks": ["29"] }
   ]
 }
 ```

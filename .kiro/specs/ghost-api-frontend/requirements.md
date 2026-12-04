@@ -427,6 +427,9 @@ The Ghost API Dashboard is a React single-page application in `client/` that let
 7. WHEN a field name input loses focus while empty, or the user attempts to submit, THE Schema_Builder SHALL show the "Field name is required." message for each empty field name.
 8. WHILE a field name is not empty, THE Schema_Builder SHALL show the pattern, reserved-name and duplicate-name messages immediately.
 9. WHILE any validation fails, THE Create_Modal SHALL keep the submit button enabled only when the form is valid, as in Requirement 6.
+10. WHEN a template fills the name and the slug AND the slug is used by an existing Endpoint, THE Create_Modal SHALL fill the slug `my-<slug>` and the name `My <Name>` instead.
+11. WHEN the slug `my-<slug>` is also used by an existing Endpoint, THE Create_Modal SHALL try `my-<slug>-2` with the name `My <Name> 2`, then `my-<slug>-3` with `My <Name> 3`, and so on, until the slug is unused.
+12. THE Templates_Module SHALL apply criteria 10 and 11 to the Users, Products and Blog posts templates, keep the resulting slug within 40 characters by trimming the base slug where needed so that it satisfies the slug rules, and leave the Blank template unchanged.
 
 ### Requirement 26: Record card colour swatch and single id
 

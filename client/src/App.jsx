@@ -116,6 +116,7 @@ export default function App() {
       {createOpen && (
         <CreateModal
           fieldTypes={fieldTypes}
+          existingSlugs={eps.endpoints.map((e) => e.slug)}
           onClose={() => setCreateOpen(false)}
           onCreated={handleCreated}
         />

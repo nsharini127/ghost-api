@@ -476,6 +476,23 @@
         "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
         "timestamp": 1796392405652
       }
+    ],
+    "29. Make template slugs unique in the Create modal": [
+      {
+        "executionId": "707c77a7-3116-4439-9537-0bc4f9d55a3c",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796394597169
+      },
+      {
+        "executionId": "707c77a7-3116-4439-9537-0bc4f9d55a3c",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796394602568
+      },
+      {
+        "executionId": "707c77a7-3116-4439-9537-0bc4f9d55a3c",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796401447937
+      }
     ]
   }
 }

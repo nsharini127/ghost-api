@@ -1,3 +1,5 @@
+import { SLUG_MAX_LEN } from './validators.js';
+
 const f = (name, type) => ({ name, type });
 
 export const TEMPLATES = [
@@ -28,6 +30,22 @@ export const TEMPLATES = [
     fields: [f('id', 'id'), f('title', 'sentence'), f('author', 'name'), f('body', 'paragraph'), f('createdAt', 'date')],
   },
 ];
+
+// Returns { name, slug } with a slug not in existingSlugs (array or Set).
+// Unused slug: returned unchanged. Else my-<slug>, my-<slug>-2, my-<slug>-3, ... (name: My <Name>, My <Name> 2, ...).
+export function uniqueTemplateIdentity({ name, slug }, existingSlugs) {
+  const taken = existingSlugs instanceof Set ? existingSlugs : new Set(existingSlugs ?? []);
+  if (!slug || !taken.has(slug)) return { name, slug };
+  for (let n = 1; ; n++) {
+    const tail = n === 1 ? '' : `-${n}`;
+    const room = SLUG_MAX_LEN - 3 - tail.length; // 3 = "my-"
+    const base = slug.slice(0, room).replace(/-+$/g, '');
+    const candidate = `my-${base}${tail}`;
+    if (!taken.has(candidate)) {
+      return { name: `My ${name}${n === 1 ? '' : ` ${n}`}`, slug: candidate };
+    }
+  }
+}
 
 // makeKey() -> unique row key. Returns [{ key, name, type }].
 export function templateRows(template, makeKey) {
