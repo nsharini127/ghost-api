@@ -49,13 +49,14 @@ export default function Sidebar({ endpoints, status, error, selectedSlug, onSele
 
   return (
     <>
-      <button type="button" className="btn btn--primary btn--block" onClick={onCreate}>
+      <button type="button" className="btn btn--primary btn--block" onClick={onCreate} data-tour="new-endpoint">
         <Plus size={16} aria-hidden="true" />
         New endpoint
       </button>
       <div className="sidebar__head">
         <h2 className="sidebar__title">Endpoints</h2>
       </div>
+      <p className="sidebar__note">Demo endpoints — try one, or create your own</p>
       {body}
     </>
   );

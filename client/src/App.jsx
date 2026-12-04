@@ -8,6 +8,7 @@ import Sidebar from './components/Sidebar.jsx';
 import ToastRegion from './components/ToastRegion.jsx';
 import { useEndpoints } from './hooks/useEndpoints.js';
 import { useHealth } from './hooks/useHealth.js';
+import { useTour } from './hooks/useTour.js';
 import { ToastContext, useToasts } from './hooks/useToasts.js';
 import { api } from './lib/api.js';
 
@@ -17,6 +18,7 @@ export default function App() {
   const eps = useEndpoints({ enabled: status === 'alive' });
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [tab, setTab] = useState('try');
   // Field types are loaded once after the backend is alive.
   const [fieldTypes, setFieldTypes] = useState({ status: 'loading', types: [] });
   const fieldTypesRequested = useRef(false);
@@ -68,13 +70,28 @@ export default function App() {
 
   const selected = eps.endpoints.find((e) => e.slug === eps.selectedSlug) || null;
 
+  const { replay } = useTour({
+    ready:
+      status === 'alive' &&
+      eps.status === 'ready' &&
+      Boolean(selected) &&
+      tab === 'try' &&
+      !createOpen &&
+      !pendingDelete &&
+      !showOverlay,
+  });
+  const replayTour = useCallback(() => {
+    setTab('try');
+    replay();
+  }, [replay]);
+
   return (
     <ToastContext.Provider value={{ push, dismiss }}>
       <div className="app">
         <div className="app__header">
-          <Header status={status} />
+          <Header status={status} onReplayTour={replayTour} />
         </div>
-        <aside className="app__sidebar sidebar" aria-label="Endpoints">
+        <aside className="app__sidebar sidebar" aria-label="Endpoints" data-tour="sidebar">
           <Sidebar
             endpoints={eps.endpoints}
             status={eps.status}
@@ -90,6 +107,8 @@ export default function App() {
           <div className="main-panel">
             <MainPanel endpoint={selected} loading={eps.status === 'idle' || eps.status === 'loading'}
               onUpdate={eps.update}
+              tab={tab}
+              onTabChange={setTab}
             />
           </div>
         </main>

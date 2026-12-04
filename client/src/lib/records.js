@@ -45,3 +45,9 @@ export function cardFields(record, schema) {
   }
   return fields;
 }
+
+const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+export function isHexColor(value) {
+  return typeof value === 'string' && HEX_COLOR_RE.test(value);
+}

@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import SchemaBuilder from './SchemaBuilder.jsx';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { api } from '../lib/api.js';
+import { TEMPLATES, templateRows } from '../lib/templates.js';
 import {
   MAX_RECORDS,
   SLUG_MAX_LEN,
@@ -26,6 +27,8 @@ export default function CreateModal({ fieldTypes, onClose, onCreated }) {
   const [slugEdited, setSlugEdited] = useState(false);
   const [recordCount, setRecordCount] = useState('10');
   const [rows, setRows] = useState(defaultRows);
+  const [templateId, setTemplateId] = useState(null);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState(null); // { message, allowedTypes, code }
 
@@ -54,9 +57,39 @@ export default function CreateModal({ fieldTypes, onClose, onCreated }) {
     if (conflict) setSubmitError(null);
   };
 
+  const applyTemplate = (template) => {
+    const nextName = template.name;
+    setTemplateId(template.id);
+    setName(nextName);
+    if (!slugEdited) setSlug(suggestSlug(nextName));
+    // New row keys also reset the per-row touched state in SchemaBuilder.
+    setRows(templateRows(template, () => `row-${++rowCounter}`));
+    setSubmitAttempted(false);
+    setSubmitError(null);
+  };
+
+  const focusFirstInvalid = () => {
+    const root = ref.current;
+    if (!root) return;
+    let id = null;
+    if (nameEmpty) id = 'create-name';
+    else if (slugError) id = 'create-slug';
+    else if (countError) id = 'create-count';
+    else {
+      const idx = schemaCheck.rowErrors.findIndex((err) => err);
+      if (idx >= 0) id = `${rows[idx].key}-name`;
+    }
+    root.querySelector(id ? `#${id}` : '.schema-builder')?.focus?.();
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (!valid || busy) return;
+    if (busy) return;
+    if (!valid) {
+      setSubmitAttempted(true);
+      focusFirstInvalid();
+      return;
+    }
     setBusy(true);
     setSubmitError(null);
     try {
@@ -111,6 +144,26 @@ export default function CreateModal({ fieldTypes, onClose, onCreated }) {
 
         <div className="modal__body">
           <div className="field">
+            <span className="field__label" id="create-templates-label">
+              Start from:
+            </span>
+            <div className="template-picks" role="group" aria-labelledby="create-templates-label">
+              {TEMPLATES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className="template-pick"
+                  aria-pressed={templateId === t.id ? 'true' : 'false'}
+                  onClick={() => applyTemplate(t)}
+                  disabled={busy}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="field">
             <label className="field__label" htmlFor="create-name">
               Name
             </label>
@@ -123,7 +176,14 @@ export default function CreateModal({ fieldTypes, onClose, onCreated }) {
               maxLength={NAME_MAX}
               autoComplete="off"
               disabled={busy}
+              aria-invalid={submitAttempted && nameEmpty ? 'true' : 'false'}
+              aria-describedby={submitAttempted && nameEmpty ? 'create-name-error' : undefined}
             />
+            {submitAttempted && nameEmpty && (
+              <span className="field__error" id="create-name-error">
+                Name is required.
+              </span>
+            )}
           </div>
 
           <div className="field">
@@ -190,6 +250,7 @@ export default function CreateModal({ fieldTypes, onClose, onCreated }) {
             onChange={setRows}
             onAdd={() => setRows((prev) => [...prev, newRow()])}
             disabled={busy}
+            showRequired={submitAttempted}
           />
 
           {submitError && (
@@ -206,7 +267,7 @@ export default function CreateModal({ fieldTypes, onClose, onCreated }) {
           <button type="button" className="btn btn--ghost" onClick={requestClose} disabled={busy}>
             Cancel
           </button>
-          <button type="submit" className="btn btn--primary" disabled={!valid || busy} aria-busy={busy}>
+          <button type="submit" className="btn btn--primary" disabled={busy} aria-disabled={!valid || busy} aria-busy={busy}>
             {busy ? 'Summoning…' : 'Create endpoint'}
           </button>
         </div>

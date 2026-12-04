@@ -125,6 +125,71 @@ Build the React dashboard in `client/` bottom-up: scaffold, pure helpers with un
   - Stop only the server and Edge processes this task started, by recorded PID, and delete the temp script and profile directory; fix any failure found and rerun the failed step.
   - _Requirements: 15.3, 15.4, 15.5, 16.1, 16.2, 16.3, 16.6, 16.7, 17.4, 17.5, 18.2, 18.7, 19.3_
 
+- [x] 19. Add the first-visit pure helpers with unit tests
+  - Create `client/src/lib/tour.js` (`TOUR_SEEN_KEY = 'ghost-api:tourSeen'`, `TOUR_STEPS` with the seven exact texts, order and `[data-tour="..."]` selectors from design.md, and `resolveSteps(isPresent)`), `descriptions.js` (`describeEndpoint` with the three demo texts, the "id, name, email +2 more" fallback and "No fields yet"), `snippets.js` (`jsString`, `buildFetchSnippet`) and `templates.js` (`TEMPLATES` Blank, Users, Products with a `color` field, Blog posts; `templateRows`). No JSX, React, `driver.js` or Vite imports.
+  - Add `isHexColor` to `client/src/lib/records.js`.
+  - Create `tour.test.js`, `descriptions.test.js`, `snippets.test.js` and `templates.test.js`, and extend `records.test.js`, covering the cases listed in the design "First-visit polish tests" section (exact tour texts and order, `resolveSteps` skipping, hostile URL literals round-tripping through `JSON.parse`, every template field name passing `validateFieldName` with valid contract Field_Types and unique names, hex colour accept and reject cases).
+  - Run `node --test client/src/lib` and fix failures.
+  - _Requirements: 22.1, 22.2, 22.7, 23.3, 23.4, 23.5, 23.7, 24.3, 24.4, 24.8, 25.4, 25.5, 26.2_
+
+- [x] 20. Create the reusable Tooltip component and apply it to the six controls
+  - Create `client/src/components/Tooltip.jsx` (render-prop child receiving the `aria-describedby` id from `useId()`, `span.tip-wrap` wrapper, always-in-DOM `span.tip[role="tooltip"]`, props `text`, `placement` (`top`/`bottom`) and `align` (`start`/`center`/`end`), Escape to hide until the next hover or focus, single line).
+  - Replace the Fresh_Tooltip markup and `tipDismissed` state in `TryTab.jsx` with `Tooltip`, and wrap Summon, Haunt Storm and Copy as curl; wrap "Possess it" and "Exorcise" in `ChaosTab.jsx`. Use the exact texts from Requirement 28.4 and the alignments from the design so nothing clips at 1280 px.
+  - Update `.tip-wrap` and `.tip` in `client/src/index.css` for one-line text, the placement and alignment modifiers, contrast of at least 4.5:1, and no transition under `prefers-reduced-motion: reduce`.
+  - _Requirements: 28.1, 28.2, 28.3, 28.4, 28.5, 28.6, 28.7, 28.8_
+
+- [x] 21. Replace the How it works strip with the Welcome card
+  - Create `client/src/components/WelcomeCard.jsx` with the exact two paragraphs from Requirement 21 (first sentence "Got a frontend but no backend yet?" in `<strong>`, no literal `**` shown), the compact three-step `ol` below them, and a dismiss button with `aria-label="Dismiss welcome message"`; visibility from `safeGet('ghost-api:welcomeDismissed') !== '1'`, dismissal through `safeSet` and state.
+  - Render it at the top of `MainPanel.jsx` in the loading, empty and selected states, outside the tab panels; remove the `HowItWorks` import and usage, delete `client/src/components/HowItWorks.jsx`, and replace `.howto*` styles in `client/src/index.css` with `.welcome*` styles using existing tokens.
+  - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8, 21.9_
+
+- [x] 22. Improve the Sidebar rows and add the demo note
+  - In `Sidebar.jsx` add the note "Demo endpoints — try one, or create your own" under the "Endpoints" heading, and add `data-tour="sidebar"` to the `aside` in `App.jsx` and `data-tour="new-endpoint"` to the New endpoint button.
+  - In `EndpointRow.jsx` render the name in bold, the slug in small monospace underneath, the description from `describeEndpoint` on one ellipsised line, then the field count and chaos badge; remove the second name line and update the row `aria-label`.
+  - Add the `.sidebar__note`, `.endpoint-row__name`, `.endpoint-row__slug` and `.endpoint-row__desc` styles to `client/src/index.css`.
+  - _Requirements: 23.1, 23.2, 23.6, 22.13_
+
+- [x] 23. Add the Use it in your app panel
+  - Create `client/src/components/UseItPanel.jsx`: a `details` element closed by default with the summary "Use it in your app", two tabs "JavaScript fetch" and "curl" (JavaScript selected first), a `pre` with `buildFetchSnippet(url)` or `buildCurl(url)` as text, and a Copy button per snippet with an `aria-label`.
+  - Render it in `TryTab.jsx` between the URL bar and the controls with the current `url`; extract the clipboard-and-Toast logic into one `copy` function reused by the URL bar, the curl button and the panel, with the error Toast "Copy failed".
+  - Add `.useit*` styles to `client/src/index.css` using existing tokens and `--font-mono`.
+  - _Requirements: 24.1, 24.2, 24.3, 24.5, 24.6, 24.7_
+
+- [x] 24. Add Create modal templates and touched-based validation
+  - In `CreateModal.jsx` add the "Start from" `role="group"` with Blank, Users, Products and Blog posts buttons using `aria-pressed`; choosing one fills the name and rows through `templateRows`, resets touched and submit-attempt state, and re-suggests the slug only while the slug is unedited.
+  - In `SchemaBuilder.jsx` track `touched` per row (set on name blur) and accept `showRequired`; show "Field name is required." for an empty name only when touched or `showRequired`, and show pattern, reserved and duplicate messages as soon as the name is non-empty.
+  - Make the submit button use `aria-disabled` while the form is invalid: clicking it sets the submit-attempt state, focuses the first invalid field and does not call the API.
+  - Add the template button styles to `client/src/index.css`.
+  - _Requirements: 25.1, 25.2, 25.3, 25.6, 25.7, 25.8, 25.9_
+
+- [x] 25. Add the colour swatch and single id to Record cards
+  - In `RecordCards.jsx` show `<span class="rcard__swatch" aria-hidden="true">` with the value as background before the value text when the field type (lower-cased) is `color` and `isHexColor(value)` is true.
+  - Change the card header to show only `#N` where N is the scalar `id` value when present, otherwise the one-based position; remove the separate `rcard__id` element; filter out fields whose key is `id` or whose type is `id` (including vanished ones) from the body.
+  - Add `.rcard__swatch` to `client/src/index.css` (small rounded square with a border from tokens).
+  - _Requirements: 26.1, 26.3, 26.4, 26.5, 26.6_
+
+- [x] 26. Keep the Try it state when switching tabs
+  - Make `MainPanel.jsx` a controlled tab host (`tab` and `onTabChange` props, state held in `App.jsx`) that always renders `TryTab` (keyed by `endpoint.slug`) in a `role="tabpanel"` wrapper with `hidden={tab !== 'try'}`, and renders `ChaosTab` and `LogsTab` only while active, each in its own tabpanel with matching `aria-labelledby`.
+  - Confirm `LogsTab` polling runs only while its tab is shown and that a running Haunt_Storm keeps running when Chaos or Logs is shown; record the decision (keep mounted, hidden) in a comment above the Try it panel.
+  - _Requirements: 27.1, 27.2, 27.3, 27.4, 27.5, 27.6_
+
+- [x] 27. Add the guided tour with driver.js
+  - Run `npm install driver.js --prefix client` (current npm version 1.14.0) and confirm `client/package.json` lists it; import `driver.js/dist/driver.css` in `client/src/main.jsx` before `index.css`.
+  - Add `data-tour` attributes: `url-bar` on the URL bar `div`, `summon`, `haunt-storm`, and `tab-chaos` and `tab-logs` through a `tourId` field on `Tabs.jsx` tab definitions (`data-tour="tab-<id>"`).
+  - Create `client/src/hooks/useTour.js` (builds steps from `TOUR_STEPS` through `resolveSteps` with a visibility predicate, configures driver.js with `animate` and `smoothScroll` off under reduced motion, progress text "N of 7", buttons "Back", "Next", "Done" and a visible "Skip" button added in `onPopoverRender`, destroys the instance on unmount, and auto-starts once when health is alive, endpoints are ready, an endpoint is selected and the Try it tab is active, using `safeGet`/`safeSet` with `ghost-api:tourSeen` and a ref for the broken-storage case).
+  - Add the Tour_Replay_Button (`HelpCircle` icon, `aria-label="Replay the tour"`, `Tooltip` text "Replay the tour", `placement="bottom"`, `align="end"`) to `Header.jsx`; in `App.jsx` it sets the tab to `try` and starts the tour after two animation frames.
+  - Theme the popover, overlay, arrow, progress text and buttons in `client/src/index.css` under `.driver-popover.ghost-tour` with existing CSS variables and fonts.
+  - _Requirements: 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9, 22.10, 22.11, 22.12, 22.13_
+
+- [x] 28. Final verification: tests, build, smoke check and headless UI drive
+  - Run `npm test` at the repository root and confirm all suites pass, including the new `tour`, `descriptions`, `snippets`, `templates` and extended `records` tests.
+  - Run `npm run build` at the repository root and confirm `client/dist/index.html` exists.
+  - Start the built server in the background with `PORT=3999` and an empty `DATABASE_URL`, record its PID, and run `node scripts/smoke.mjs` with `SMOKE_URL=http://localhost:3999`.
+  - Write a throwaway script in the OS temp directory that launches headless Edge with a fresh profile and remote debugging and drives it over the Chrome DevTools Protocol with Node's built-in `WebSocket`. Cover: the Welcome_Card exact text, bold first sentence and dismissal persisting after reload; the tour auto-starting on first visit with all seven steps and exact texts, Back, Next and Skip working, no auto-start after reload, and the "?" button replaying it; the Sidebar note, bold names, monospace slugs and descriptions; the Use it in your app snippets containing the real URL and copy; creating an endpoint through the Products template; the field-name required error hidden until blur or submit; Record cards showing a swatch for a `color` field and no duplicate id row; product images loading (`naturalWidth > 0` for picsum, reported as skipped if the network is offline); the response and storm persisting across Try it, Chaos and Logs tab switches; tooltips appearing on keyboard focus for Summon, Haunt Storm, Possess it, Exorcise, Fresh data and Copy as curl; chaos save, logs, clear and delete; and no console errors from the app.
+  - Capture screenshots at 1280x800 (welcome card plus tour popover, Try it with the Use it panel open, cards with swatch, a tooltip) and inspect them for layout problems and clipped tooltips.
+  - Stop only the server and Edge processes this task started, by recorded PID tree, and delete the temp script and profile directory; fix any failure found and rerun the failed step.
+  - _Requirements: 21.2, 21.3, 21.6, 21.7, 22.1, 22.3, 22.4, 22.6, 22.9, 23.1, 23.2, 24.6, 24.7, 25.2, 25.6, 25.7, 26.1, 26.4, 27.2, 28.2, 28.4, 28.6_
+
 ## Notes
 
 - All tasks are required; none are optional.
@@ -153,7 +218,17 @@ Build the React dashboard in `client/` bottom-up: scaffold, pure helpers with un
     { "id": 13, "tasks": ["15"] },
     { "id": 14, "tasks": ["16"] },
     { "id": 15, "tasks": ["17"] },
-    { "id": 16, "tasks": ["18"] }
+    { "id": 16, "tasks": ["18"] },
+    { "id": 17, "tasks": ["19"] },
+    { "id": 18, "tasks": ["20"] },
+    { "id": 19, "tasks": ["21"] },
+    { "id": 20, "tasks": ["22"] },
+    { "id": 21, "tasks": ["23"] },
+    { "id": 22, "tasks": ["24"] },
+    { "id": 23, "tasks": ["25"] },
+    { "id": 24, "tasks": ["26"] },
+    { "id": 25, "tasks": ["27"] },
+    { "id": 26, "tasks": ["28"] }
   ]
 }
 ```

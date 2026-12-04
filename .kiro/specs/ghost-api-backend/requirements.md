@@ -86,6 +86,7 @@ Ghost API is a mock REST backend for frontend developers. The Backend is a Node 
 7. THE Generator SHALL set a field of type `id` to the record's 1-based position in the list.
 8. THE Generator SHALL compute `date` values relative to a fixed reference date so that seeded output does not change across calendar days.
 9. THE Generator SHALL emit record fields in Schema order.
+10. THE Generator SHALL produce `image` values only as `https://picsum.photos/...` URLs derived from the seeded random source.
 
 ### Requirement 5: Input validation
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cardFields, toRecordList } from '../lib/records.js';
+import { cardFields, isHexColor, toRecordList } from '../lib/records.js';
 
 export const MAX_CARDS = 50;
 
@@ -9,16 +9,24 @@ function toText(value) {
   return String(value);
 }
 
-function ValueRow({ label, text }) {
+function ValueRow({ label, text, swatch }) {
   return (
     <div className="rcard__row">
       <span className="rcard__label">{label}</span>
-      <span className="rcard__value mono" title={text}>
-        {text}
+      <span className="rcard__valuewrap">
+        {swatch && (
+          <span className="rcard__swatch" style={{ background: swatch }} aria-hidden="true" />
+        )}
+        <span className="rcard__value mono" title={text}>
+          {text}
+        </span>
       </span>
     </div>
   );
 }
+
+const isIdField = (f) =>
+  f.key === 'id' || (typeof f.type === 'string' && f.type.toLowerCase() === 'id');
 
 // Image field: falls back to a plain value row when the URL fails to load.
 function ImageField({ field, index }) {
@@ -37,17 +45,12 @@ function ImageField({ field, index }) {
 }
 
 function RecordCard({ record, schema, index }) {
-  const fields = cardFields(record, schema);
+  const fields = cardFields(record, schema).filter((f) => !isIdField(f));
   const hasId = Object.hasOwn(record, 'id') && record.id != null && typeof record.id !== 'object';
   return (
     <li className="rcard" style={{ animationDelay: `${Math.min(index, 12) * 25}ms` }}>
       <div className="rcard__head">
-        <span className="rcard__idx">#{index + 1}</span>
-        {hasId && (
-          <span className="rcard__id mono" title={String(record.id)}>
-            {String(record.id)}
-          </span>
-        )}
+        <span className="rcard__idx">#{hasId ? String(record.id) : index + 1}</span>
       </div>
       <div className="rcard__body">
         {fields.map((f) => {
@@ -62,7 +65,15 @@ function RecordCard({ record, schema, index }) {
             );
           }
           if (f.kind === 'image') return <ImageField key={f.key} field={f} index={index} />;
-          return <ValueRow key={f.key} label={f.key} text={toText(f.value)} />;
+          const isColor = typeof f.type === 'string' && f.type.toLowerCase() === 'color';
+          return (
+            <ValueRow
+              key={f.key}
+              label={f.key}
+              text={toText(f.value)}
+              swatch={isColor && isHexColor(f.value) ? f.value : null}
+            />
+          );
         })}
       </div>
     </li>

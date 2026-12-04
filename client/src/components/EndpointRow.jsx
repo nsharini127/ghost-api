@@ -1,4 +1,5 @@
 import { Clock, Skull, Trash2, Unlink } from 'lucide-react';
+import { describeEndpoint } from '../lib/descriptions.js';
 
 function chaosParts(chaos) {
   const c = chaos || {};
@@ -12,6 +13,7 @@ function chaosParts(chaos) {
 export default function EndpointRow({ endpoint, selected, onSelect, onDelete }) {
   const fieldCount = Object.keys(endpoint.schema || {}).length;
   const parts = chaosParts(endpoint.chaos);
+  const description = describeEndpoint(endpoint);
 
   return (
     <li className={`endpoint-row${selected ? ' endpoint-row--selected' : ''}`}>
@@ -20,11 +22,15 @@ export default function EndpointRow({ endpoint, selected, onSelect, onDelete }) 
         className="endpoint-row__select"
         aria-current={selected ? 'true' : undefined}
         onClick={() => onSelect(endpoint.slug)}
-        aria-label={`${endpoint.slug}, ${fieldCount} ${fieldCount === 1 ? 'field' : 'fields'}${
+        aria-label={`${endpoint.name || endpoint.slug}, ${endpoint.slug}, ${description}, ${fieldCount} ${fieldCount === 1 ? 'field' : 'fields'}${
           parts.length ? `, chaos: ${parts.map((p) => p.label).join(', ')}` : ''
         }`}
       >
+        <span className="endpoint-row__name">{endpoint.name || endpoint.slug}</span>
         <span className="endpoint-row__slug">{endpoint.slug}</span>
+        <span className="endpoint-row__desc" title={description}>
+          {description}
+        </span>
         <span className="endpoint-row__meta">
           <span>
             {fieldCount} {fieldCount === 1 ? 'field' : 'fields'}
@@ -37,9 +43,6 @@ export default function EndpointRow({ endpoint, selected, onSelect, onDelete }) 
               possessed
             </span>
           )}
-        </span>
-        <span className="muted" style={{ fontSize: 12 }}>
-          {endpoint.name}
         </span>
       </button>
       <button

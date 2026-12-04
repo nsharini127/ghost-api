@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Loader2, Save, Skull, Sparkles, Undo2 } from 'lucide-react';
 import Slider from './Slider.jsx';
+import Tooltip from './Tooltip.jsx';
 import { useToast } from '../hooks/useToasts.js';
 import { api } from '../lib/api.js';
 
@@ -75,19 +76,34 @@ export default function ChaosTab({ endpoint, onSaved }) {
           </p>
         </div>
         <div className="chaos-form__presets">
-          <button
-            type="button"
-            className="btn btn--possess"
-            disabled={saving}
-            onClick={() => setDraft(POSSESSED)}
-          >
-            <Skull size={16} aria-hidden="true" />
-            Possess it
-          </button>
-          <button type="button" className="btn btn--ghost" disabled={saving} onClick={() => setDraft(PEACEFUL)}>
-            <Sparkles size={16} aria-hidden="true" />
-            Exorcise
-          </button>
+          <Tooltip text="Max chaos: 3s delay, every request fails, every field vanishes" align="end">
+            {(tipId) => (
+              <button
+                type="button"
+                className="btn btn--possess"
+                disabled={saving}
+                aria-describedby={tipId}
+                onClick={() => setDraft(POSSESSED)}
+              >
+                <Skull size={16} aria-hidden="true" />
+                Possess it
+              </button>
+            )}
+          </Tooltip>
+          <Tooltip text="Turn all chaos off" align="start">
+            {(tipId) => (
+              <button
+                type="button"
+                className="btn btn--ghost"
+                disabled={saving}
+                aria-describedby={tipId}
+                onClick={() => setDraft(PEACEFUL)}
+              >
+                <Sparkles size={16} aria-hidden="true" />
+                Exorcise
+              </button>
+            )}
+          </Tooltip>
         </div>
       </div>
 

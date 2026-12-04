@@ -74,3 +74,15 @@ test('cardFields: null or undefined schema lists record keys', () => {
     assert.deepEqual(f.map((x) => [x.key, x.type, x.kind]), [['a', null, 'value'], ['b', null, 'value']]);
   }
 });
+
+test('isHexColor: accepts valid hex colours', async () => {
+  const { isHexColor } = await import('./records.js');
+  for (const v of ['#fff', '#FFF8', '#a1b2c3', '#a1b2c3d4']) assert.equal(isHexColor(v), true, v);
+});
+
+test('isHexColor: rejects everything else', async () => {
+  const { isHexColor } = await import('./records.js');
+  for (const v of ['red', '#ggg', ' #fff', '#fffff', '#', 12, null, undefined, {}]) {
+    assert.equal(isHexColor(v), false, String(v));
+  }
+});

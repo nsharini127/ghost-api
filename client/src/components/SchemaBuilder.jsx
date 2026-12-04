@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { MAX_FIELDS } from '../lib/validators.js';
 
 // Controlled editor for an ordered list of { key, name, type } rows.
 // fieldTypes: { status: 'loading'|'ready'|'error', types: [{ type, example }] }
-export default function SchemaBuilder({ rows, rowErrors, error, fieldTypes, onChange, onAdd, disabled }) {
+export default function SchemaBuilder({ rows, rowErrors, error, fieldTypes, onChange, onAdd, disabled, showRequired = false }) {
+  const [touched, setTouched] = useState({}); // row key -> true after the name input lost focus
   const { status, types } = fieldTypes;
   const exampleFor = (type) => types.find((t) => t.type === type)?.example;
   const atLimit = rows.length >= MAX_FIELDS;
@@ -34,16 +36,19 @@ export default function SchemaBuilder({ rows, rowErrors, error, fieldTypes, onCh
 
       <ul className="schema-builder__list">
         {rows.map((row, i) => {
-          const rowError = rowErrors[i];
+          const rawError = rowErrors[i];
+          const rowError = rawError && (row.name !== '' || showRequired || touched[row.key]) ? rawError : null;
           const example = exampleFor(row.type);
           const errId = `${row.key}-err`;
           return (
             <li key={row.key} className="schema-row">
               <div className="field">
                 <input
+                  id={`${row.key}-name`}
                   className="input input--mono"
                   value={row.name}
                   onChange={(e) => update(i, { name: e.target.value })}
+                  onBlur={() => setTouched((t) => (t[row.key] ? t : { ...t, [row.key]: true }))}
                   placeholder="fieldName"
                   maxLength={40}
                   spellCheck={false}

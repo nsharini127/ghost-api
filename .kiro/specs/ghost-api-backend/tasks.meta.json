@@ -1100,6 +1100,23 @@
         "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
         "timestamp": 1796317560507
       }
+    ],
+    "13. Use only picsum.photos URLs for the image Field_Type": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369266136
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369276960
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369556523
+      }
     ]
   }
 }

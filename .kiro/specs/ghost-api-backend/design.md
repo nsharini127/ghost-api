@@ -139,6 +139,7 @@ export function generateRecords(schema, count, { slug, fresh }) { ... } // retur
 - `FIELD_GENERATORS`: a lookup table `{ [canonicalTypeName]: (fakerInstance) => value }` covering all 26 Field_Types (Req 4.1). `id` is special-cased after the table lookup: always set to `index + 1`, overriding whatever the table would produce, so it is exempt from seeding concerns.
 - `date` fields use a fixed reference date (e.g. anchor `2024-01-01T00:00:00Z` passed as `refDate` to `faker.date.*`) so output does not drift with the real calendar date (Req 4.8).
 - Field order in each returned record follows `Object.keys(schema)` order (Req 4.9).
+- The `image` type uses `faker.image.urlPicsumPhotos()` (not `faker.image.url()`, which can pick loremflickr.com hosts that fail to load in browsers). Values have the form `https://picsum.photos/seed/<seeded token>/<w>/<h>` with no query string. The token and dimensions come from the seeded Faker instance, so the same slug, Schema and index without `fresh` yield an identical URL (Req 4.10).
 
 ### `server/lib/chaos.js`
 

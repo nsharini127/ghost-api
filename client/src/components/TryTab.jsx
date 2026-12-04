@@ -3,6 +3,8 @@ import { Check, Copy, Ghost, Loader2, Terminal, X, Zap } from 'lucide-react';
 import ResponseViewer from './ResponseViewer.jsx';
 import StormStrip from './StormStrip.jsx';
 import StormSummary from './StormSummary.jsx';
+import Tooltip from './Tooltip.jsx';
+import UseItPanel from './UseItPanel.jsx';
 import { useStorm } from '../hooks/useStorm.js';
 import { useToast } from '../hooks/useToasts.js';
 import { buildCurl } from '../lib/curl.js';
@@ -30,7 +32,6 @@ export default function TryTab({ endpoint }) {
   const defaultCount = Math.min(Math.max(endpoint.recordCount || 1, 1), MAX_COUNT);
   const [countText, setCountText] = useState(String(defaultCount));
   const [fresh, setFresh] = useState(false);
-  const [tipDismissed, setTipDismissed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState(null);
   const [copied, setCopied] = useState(null);
@@ -180,7 +181,7 @@ export default function TryTab({ endpoint }) {
 
   return (
     <div className="stack try-tab">
-      <div className="url-bar">
+      <div className="url-bar" data-tour="url-bar">
         <span className="url-bar__method">GET</span>
         <span className="url-bar__url" title={url}>
           {url}
@@ -189,16 +190,21 @@ export default function TryTab({ endpoint }) {
           {copied === 'url' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
           Copy URL
         </button>
-        <button
-          type="button"
-          className="btn btn--ghost btn--sm"
-          onClick={() => copy(buildCurl(url), 'curl command', 'curl')}
-        >
-          {copied === 'curl' ? <Check size={14} aria-hidden="true" /> : <Terminal size={14} aria-hidden="true" />}
-          Copy as curl
-        </button>
+        <Tooltip text="Copy a terminal command that calls this endpoint" align="end">
+          {(tipId) => (
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              aria-describedby={tipId}
+              onClick={() => copy(buildCurl(url), 'curl command', 'curl')}
+            >
+              {copied === 'curl' ? <Check size={14} aria-hidden="true" /> : <Terminal size={14} aria-hidden="true" />}
+              Copy as curl
+            </button>
+          )}
+        </Tooltip>
       </div>
-
+      <UseItPanel url={url} onCopy={copy} copiedKey={copied} />
       <div className="controls">
         <div className="field">
           <label className="field__label" htmlFor="try-count">
@@ -218,62 +224,67 @@ export default function TryTab({ endpoint }) {
             aria-describedby={countError ? 'try-count-error' : undefined}
           />
         </div>
-        <span
-          className="tip-wrap"
-          onKeyDown={(e) => e.key === 'Escape' && setTipDismissed(true)}
-          onMouseLeave={() => setTipDismissed(false)}
-          onBlur={() => setTipDismissed(false)}
-        >
-          <label className="toggle" style={{ paddingBottom: 8 }}>
-            <input
-              type="checkbox"
-              checked={fresh}
-              onChange={(e) => setFresh(e.target.checked)}
-              aria-describedby="try-fresh-tip"
-            />
-            <span className="toggle__track" aria-hidden="true" />
-            <span>Fresh data</span>
-          </label>
-          <span id="try-fresh-tip" role="tooltip" className={`tip${tipDismissed ? ' tip--dismissed' : ''}`}>
-            Off: stable seeded records (same data every call). On: adds ?fresh=true for brand-new random data each
-            request.
-          </span>
-        </span>
+        <Tooltip text="Return new random data on every call instead of stable records" align="start">
+          {(tipId) => (
+            <label className="toggle" style={{ paddingBottom: 8 }}>
+              <input
+                type="checkbox"
+                checked={fresh}
+                onChange={(e) => setFresh(e.target.checked)}
+                aria-describedby={tipId}
+              />
+              <span className="toggle__track" aria-hidden="true" />
+              <span>Fresh data</span>
+            </label>
+          )}
+        </Tooltip>
         <div className="try-tab__actions">
-          <button
-            type="button"
-            className="btn btn--primary btn--lg"
-            onClick={summon}
-            disabled={loading || stormRunning || Boolean(countError)}
-            aria-busy={loading}
-          >
-            {loading ? (
-              <>
-                <Loader2 size={18} className="spin" aria-hidden="true" />
-                Summoning…
-              </>
-            ) : (
-              <>
-                <Ghost size={18} aria-hidden="true" />
-                Summon
-              </>
+          <Tooltip text="Send one GET request to this mock endpoint">
+            {(tipId) => (
+              <button
+                type="button"
+                className="btn btn--primary btn--lg"
+                data-tour="summon"
+                onClick={summon}
+                disabled={loading || stormRunning || Boolean(countError)}
+                aria-busy={loading}
+                aria-describedby={tipId}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={18} className="spin" aria-hidden="true" />
+                    Summoning…
+                  </>
+                ) : (
+                  <>
+                    <Ghost size={18} aria-hidden="true" />
+                    Summon
+                  </>
+                )}
+              </button>
             )}
-          </button>
+          </Tooltip>
           {stormRunning ? (
             <button type="button" className="btn btn--danger btn--lg btn--storm-cancel" onClick={storm.cancel}>
               <X size={18} aria-hidden="true" />
               Cancel
             </button>
           ) : (
-            <button
-              type="button"
-              className="btn btn--storm btn--lg"
-              onClick={startStorm}
-              disabled={loading || Boolean(countError)}
-            >
-              <Zap size={18} aria-hidden="true" />
-              Haunt Storm
-            </button>
+            <Tooltip text="Fire 20 requests in a row to see how chaos plays out" align="end">
+              {(tipId) => (
+                <button
+                  type="button"
+                  className="btn btn--storm btn--lg"
+                  data-tour="haunt-storm"
+                  onClick={startStorm}
+                  disabled={loading || Boolean(countError)}
+                  aria-describedby={tipId}
+                >
+                  <Zap size={18} aria-hidden="true" />
+                  Haunt Storm
+                </button>
+              )}
+            </Tooltip>
           )}
         </div>
       </div>

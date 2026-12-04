@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "driver.js": "^1.14.0",
     "ghost-api": "file:..",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",

@@ -279,6 +279,13 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
   - Ensure all tests pass, ask the user if questions arise.
   - Confirm the root `test` script is plain `node --test` and discovers every test file under `server/tests`
 
+- [x] 13. Use only picsum.photos URLs for the image Field_Type
+  - Change the `image` entry in `FIELD_GENERATORS` in `server/lib/generator.js` to `faker.image.urlPicsumPhotos()` so values are `https://picsum.photos/seed/<token>/<w>/<h>` built from the seeded Faker instance
+  - Add a property test in `server/tests/generator.test.js`: for any slug and count, every generated `image` value matches `^https://picsum\.photos/seed/[^/]+/\d+/\d+$`, and seeded generation (without `fresh`) returns identical values on repeat
+  - Existing properties 7-12 must keep passing
+  - Run `npm test` and confirm all tests pass
+  - _Requirements: 4.1, 4.3, 4.4, 4.10_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -322,7 +329,8 @@ JavaScript (ES modules), Node 20+, Express 4. The plan builds one vertical slice
     { "id": 26, "tasks": ["9.4", "10.4"] },
     { "id": 27, "tasks": ["11.1", "11.3"] },
     { "id": 28, "tasks": ["11.2", "11.4"] },
-    { "id": 29, "tasks": ["12"] }
+    { "id": 29, "tasks": ["12"] },
+    { "id": 30, "tasks": ["13"] }
   ]
 }
 ```

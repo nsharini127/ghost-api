@@ -190,3 +190,18 @@ test('Property 8: any casing of a Field_Type resolves to the same generator and 
     { numRuns: 100 },
   );
 });
+
+// Feature: ghost-api-backend, Property 33: image values are picsum.photos URLs and deterministic
+// **Validates: Requirements 4.1, 4.3, 4.4, 4.10**
+test('Property 33: image values are seeded picsum.photos URLs without a query string', () => {
+  const pattern = /^https:\/\/picsum\.photos\/seed\/[^/]+\/\d+\/\d+$/;
+  fc.assert(
+    fc.property(fc.string({ maxLength: 20 }), fc.integer({ min: 1, max: 50 }), (slug, count) => {
+      const a = generateRecords({ pic: 'image' }, count, { slug });
+      const b = generateRecords({ pic: 'image' }, count, { slug, fresh: false });
+      for (const record of a) assert.match(record.pic, pattern);
+      assert.deepEqual(a, b);
+    }),
+    { numRuns: 100 },
+  );
+});

@@ -334,6 +334,169 @@ The existing `label.toggle` in `TryTab` is wrapped in `span.tip-wrap` (position:
 
 `records.test.js` and `storage.test.js` use `node:test` and `node:assert/strict`. They cover: image URLs by extension and case, query strings, known hosts, `cdn.jsdelivr.net` with and without `/gh/faker-js`, non-http protocols, non-strings; `toRecordList` for array, mixed array, object, null, string; `cardFields` ordering, vanished, image by schema type, extras after schema fields, null schema; `safeGet`/`safeSet` with a working fake storage, a throwing storage, `null` and `undefined` storage under `node --test` (no global `localStorage`). Components stay unverified by unit tests and are covered by the final headless-browser drive.
 
+## First-visit polish
+
+This section adds Requirements 21 to 28. No Backend change; the image-URL generator fix belongs to the backend spec. The only new dependency is `driver.js` (current npm version 1.14.0, added as `"driver.js": "^1.14.0"` in `client/package.json`; CSS import `driver.js/dist/driver.css`, JS import `import { driver } from 'driver.js'`). Tailwind rules in tech.md do not apply, as for the rest of this spec.
+
+### New and changed files
+
+```
+client/src/
+├── lib/
+│   ├── tour.js          (+ tour.test.js)          TOUR_STEPS, TOUR_SEEN_KEY, resolveSteps(findEl)
+│   ├── descriptions.js  (+ descriptions.test.js)  describeEndpoint
+│   ├── snippets.js      (+ snippets.test.js)      buildFetchSnippet, jsString
+│   ├── templates.js     (+ templates.test.js)     TEMPLATES, templateRows
+│   └── records.js       isHexColor added          (+ records.test.js cases)
+├── hooks/useTour.js     # driver.js wrapper: start(), auto-start effect
+└── components/
+    ├── WelcomeCard.jsx  # replaces HowItWorks.jsx (file deleted)
+    ├── UseItPanel.jsx   # collapsible snippets
+    ├── Tooltip.jsx      # reusable tooltip
+    ├── Header.jsx       # Tour_Replay_Button
+    ├── Sidebar.jsx, EndpointRow.jsx, MainPanel.jsx, TryTab.jsx,
+    ├── Tabs.jsx, CreateModal.jsx, SchemaBuilder.jsx, ChaosTab.jsx, RecordCards.jsx
+```
+
+`HowItWorks.jsx` is deleted and its CSS (`.howto*`) is replaced by `.welcome*`.
+
+### Welcome card (Requirement 21)
+
+`WelcomeCard` keeps `visible` state from `safeGet('ghost-api:welcomeDismissed') !== '1'` and dismisses with `safeSet`, exactly like the old strip. It is rendered by `MainPanel` above the endpoint header in every state (loading, empty, selected), so a first visitor sees it before an endpoint loads. The bold sentence is JSX (`<strong>`), not parsed markdown, so no markdown parser is needed. The three steps stay a compact `ol` in the existing `.howto` visual style, now inside the card under the two paragraphs. The card sits outside the keyed tab panel, so tab switches and endpoint changes do not remount it.
+
+### Guided tour (Requirement 22)
+
+`lib/tour.js` is pure:
+
+```js
+export const TOUR_SEEN_KEY = 'ghost-api:tourSeen';
+export const TOUR_STEPS = [
+  { id: 'sidebar',  selector: '[data-tour="sidebar"]',      text: 'These are your haunted APIs. Three demo ones are ready to try.' },
+  { id: 'new',      selector: '[data-tour="new-endpoint"]', text: 'Summon your own: name it and pick the fields you need.' },
+  { id: 'url',      selector: '[data-tour="url-bar"]',      text: 'Your live mock link. Use it in your app like a real API.' },
+  { id: 'summon',   selector: '[data-tour="summon"]',       text: 'Call it once and see the data.' },
+  { id: 'chaos',    selector: '[data-tour="tab-chaos"]',    text: 'Possess it: add delays, errors and vanishing fields.' },
+  { id: 'storm',    selector: '[data-tour="haunt-storm"]',  text: 'Fire 20 requests and watch how your API misbehaves.' },
+  { id: 'logs',     selector: '[data-tour="tab-logs"]',     text: 'Every call is recorded here.' },
+];
+export function resolveSteps(isPresent) // TOUR_STEPS.filter(s => isPresent(s.selector))
+```
+
+`resolveSteps` takes a predicate so the skip rule is testable without a DOM. The hook passes `(sel) => { const el = document.querySelector(sel); return !!el && el.getClientRects().length > 0; }`, which treats elements inside a `hidden` panel as missing.
+
+`hooks/useTour.js` returns `{ start }` and takes `{ ready, tab, onNeedTryTab }`:
+- `start()` builds the steps, maps them to driver.js `{ element, popover: { description } }` (title omitted; description set as text, never HTML), and calls `driver({ steps, animate: !reducedMotion, smoothScroll: !reducedMotion, showProgress: true, progressText: '{{current}} of {{total}}', showButtons: ['previous','next','close'], nextBtnText: 'Next', prevBtnText: 'Back', doneBtnText: 'Done', overlayColor: '#000', overlayOpacity: 0.7, stagePadding: 6, popoverClass: 'ghost-tour', onPopoverRender }).drive()`. `reducedMotion` is read from `matchMedia('(prefers-reduced-motion: reduce)')` at start.
+- driver.js has no built-in "Skip" label for the close control, so `onPopoverRender` adds a visible `Skip` text button in the footer that calls `driverObj.destroy()`, and the built-in X (`close`) button keeps its own `aria-label="Close"`. If fewer than one step resolves, nothing starts.
+- Auto-start: an effect runs once when `ready` (health alive, endpoints status `ready`, a selected endpoint, `tab === 'try'`) becomes true and a `startedRef` is false. It sets `startedRef`, checks `safeGet(TOUR_SEEN_KEY) !== '1'`, calls `safeSet(TOUR_SEEN_KEY, '1')` and starts on the next animation frame so layout exists. If storage is broken `safeGet` returns null, so the tour shows once per page load because of `startedRef`.
+- Replay: the header button calls `replay()` in `App`, which asks `MainPanel` to select the Try tab and then starts the tour after two animation frames. To avoid lifting all tab state, `MainPanel` receives `tab`/`onTabChange` from `App` (controlled), and `App` calls `setTab('try')` then `requestAnimationFrame(() => requestAnimationFrame(tour.start))`.
+- The driver instance is destroyed on unmount and before a new start.
+
+Selectors use `data-tour` attributes: `Sidebar` root (`data-tour="sidebar"` on the `aside`), the New endpoint button, the URL bar `div`, Summon, Haunt Storm, and the Chaos and Logs tab buttons (`Tabs` accepts a `tourId` per tab and renders `data-tour={`tab-${id}`}`).
+
+Theme: `index.css` overrides driver.js classes under `.driver-popover.ghost-tour` (surface `var(--surface-2)`, border `var(--border)`, radius `var(--radius)`, `box-shadow: var(--glow-purple)`, `font-family: var(--font-ui)`, text `var(--text)`; `.driver-popover-description` text colour; `.driver-popover-progress-text` muted; next/done button purple with dark text; prev and skip as ghost buttons; arrow colours via `border-*-color` set to the surface; the close X uses `var(--muted)` and `var(--text)` on hover). The overlay colour is set in JS from the token value. Focus rings on tour buttons use `var(--focus-ring)`. driver.js CSS is imported once in `main.jsx` before `index.css` so the overrides win on equal specificity.
+
+### Sidebar descriptions (Requirement 23)
+
+```js
+// lib/descriptions.js
+const DEMO = {
+  users: 'Fake user profiles with avatars',
+  products: 'Product catalog with prices and ratings',
+  'haunted-posts': 'Blog posts with chaos already switched on',
+};
+export function describeEndpoint(endpoint) // demo map by slug, else 'id, name, email +2 more', else 'No fields yet'
+```
+
+The three demo texts match the schemas in `server/repo/seed.js` (users: id, name, email, avatar, jobTitle; products: id, name, price, rating, image; haunted-posts: title, author, body, createdAt with chaos 1200/25/20). A user-created endpoint that reuses a demo slug gets that text; acceptable because slugs are unique. `EndpointRow` renders `<strong class="endpoint-row__name">{name}</strong>`, `<code class="endpoint-row__slug">{slug}</code>`, the description line (ellipsis), and the meta line (field count, badge). The row `aria-label` becomes `"{name}, {slug}, {description}, N fields, chaos: ..."`. `Sidebar` renders `<p class="sidebar__note">Demo endpoints — try one, or create your own</p>` under the heading.
+
+### Use it in your app (Requirement 24)
+
+```js
+// lib/snippets.js
+export function jsString(s)        // JSON.stringify(s) with U+2028/2029 escaped; always a valid JS double-quoted literal
+export function buildFetchSnippet(url) // multi-line async function text
+```
+
+Snippet shape:
+
+```js
+async function loadData() {
+  try {
+    const res = await fetch("URL");
+    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+    const data = await res.json();
+    console.log(data);
+  } catch (err) {
+    console.error(err);
+  }
+}
+loadData();
+```
+
+`jsString` uses `JSON.stringify`, which escapes quotes, backslashes and control characters; tests never execute the snippet (no eval), so they check that `JSON.parse(literal) === url` for hostile URLs and that the snippet contains the literal. `UseItPanel` props: `{ url }`. It uses a `<details className="useit">` with `<summary>Use it in your app</summary>`, so the closed default and keyboard toggling are native. Inside: a `role="tablist"` with "JavaScript fetch" and "curl" using the existing `Tabs` component, a `<pre className="useit__code mono">` with the snippet as a text child, and a "Copy" button (`aria-label="Copy JavaScript fetch snippet"` or `"Copy curl snippet"`) that reuses the clipboard-and-Toast logic of `TryTab`. The clipboard logic moves to a small shared function `copyText(text, what, toast)` in `TryTab` and is passed to the panel as `onCopy`. The error Toast text is "Copy failed". The panel is rendered between the URL bar and the controls.
+
+### Create modal templates (Requirement 25)
+
+```js
+// lib/templates.js
+export const TEMPLATES = [
+  { id: 'blank',    label: 'Blank',      name: '',           fields: [{ name: '', type: 'string' }] },
+  // fields are { name, type } pairs, shown here as name:type
+  { id: 'users',    label: 'Users',      name: 'Users',      fields: [id:id, name:name, email:email, avatar:avatar, jobTitle:jobTitle] },
+  { id: 'products', label: 'Products',   name: 'Products',   fields: [id:id, name:product, price:price, rating:rating, image:image, color:color] },
+  { id: 'posts',    label: 'Blog posts', name: 'Blog posts', fields: [id:id, title:sentence, author:name, body:paragraph, createdAt:date] },
+];
+export function templateRows(template, makeKey) // [{ key, name, type }]
+```
+
+The Products template includes a `color` field so Requirement 26 is visible with the template. The Blank template's single empty row is the only template field with an empty name, and the unit test exempts only that template from the name-validity check. Tests assert, for every other template: each name passes `validateFieldName(name, names)`, each type is in the contract list `FIELD_TYPES` (declared in the test from api-contract.md), and names are unique.
+
+`CreateModal` keeps `templateId` state (default `'blank'`). Choosing a template sets the name, replaces rows with `templateRows`, resets `touched`/`submitAttempted`, and, when `slugEdited` is false, sets the slug through `suggestSlug(name)`. Buttons live in `div role="group" aria-label="Start from"` with `aria-pressed`.
+
+Validation timing: `SchemaBuilder` receives `showRequired` (`submitAttempted`) and each row keeps `touched` (set on name `onBlur`). `rowError(row)` returns `null` when `row.name === ''` and neither `touched` nor `showRequired`; otherwise it returns `validateFieldName(...)` unchanged. Submit stays disabled while the schema is invalid, as before; since a disabled button cannot record an attempt, the submit button instead uses `aria-disabled` plus a click handler: clicking it while invalid sets `submitAttempted` and focuses the first invalid input without calling the API. The record-count and slug rules keep their current live behaviour.
+
+### Card swatch and id (Requirement 26)
+
+`records.js` gains `isHexColor(value)`: `typeof value === 'string' && /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value)`. In `RecordCards`, a value row whose field `type` lower-cased is `color` and whose value passes `isHexColor` renders `<span class="rcard__swatch" style={{ background: value }} aria-hidden="true">` before the text; the value is only placed in `style` after the hex check, so no arbitrary CSS can be injected. The card header renders `#{hasScalarId ? record.id : index + 1}`; the separate `rcard__id` span is removed. `cardFields` output is filtered in `RecordCard` to drop fields with `type === 'id'` (case-insensitive) or `key === 'id'`, including the vanished case, without changing the `cardFields` contract tested in Requirement 20.
+
+### Keep results across tabs (Requirement 27)
+
+Decision: `MainPanel` renders `TryTab` always (keyed by `endpoint.slug`) inside a wrapper `div role="tabpanel" hidden={tab !== 'try'}`, and renders `ChaosTab` and `LogsTab` only while their tab is active. This keeps every piece of Try it state (response, storm, selection, view, count, fresh, Use it panel) without lifting state into a hook or a per-slug store, and keeps the existing abort-on-unmount behaviour for endpoint changes. Alternatives rejected: a per-slug state map in `MainPanel` needs the storm's `AbortController` to outlive the component, and cancelling the storm on tab switch would lose the result the user wants to keep.
+
+Consequences handled in the design:
+- A running storm continues while Chaos or Logs is shown; the storm's squares update off-screen and are visible on return.
+- `LogsTab` stays mounted only while active, so `usePolling` still runs only while the Logs tab is shown (Requirement 11.3).
+- Live regions (`role="status"`) inside the hidden panel are not announced while hidden, which is the desired behaviour.
+- The tour's `getClientRects` visibility check treats hidden Try it controls as absent while another tab is shown.
+- The tab panel `id` and `aria-labelledby` follow the active tab for Chaos and Logs; the Try it panel keeps `id="panel-panel-try"` and `aria-labelledby="panel-tab-try"` and is hidden otherwise. The existing fade-in class `tab-panel` is applied per panel.
+
+### Tooltips (Requirement 28)
+
+`Tooltip.jsx`:
+
+```jsx
+<Tooltip text="Send one GET request to this mock endpoint" placement="top" align="center">
+  {(describedBy) => <button aria-describedby={describedBy} ...>Summon</button>}
+</Tooltip>
+```
+
+It uses `useId()` for the tooltip id and a render-prop child so `aria-describedby` lands on the real control (a wrapper alone would not describe the button). The wrapper is `span.tip-wrap` (`position: relative; display: inline-flex`), the tooltip is `span.tip[role="tooltip"]` always in the DOM, hidden with `opacity: 0; visibility: hidden` and shown by `.tip-wrap:hover .tip, .tip-wrap:focus-within .tip`. Escape handling and `tipDismissed` are moved from `TryTab` into the component (state reset on `mouseleave` and `blur`). One line: `white-space: nowrap`.
+
+Clipping at 1280 px: `align` is `start`, `center` or `end`. `center` sets `left: 50%; transform: translateX(-50%)`; `start` anchors `left: 0`; `end` anchors `right: 0`. Controls near the right edge of the Main_Panel (Haunt Storm, Copy as curl) use `align="end"`; the leftmost ones (Fresh data) use `align="start"`; Summon uses `center`. The header Tour_Replay_Button uses `placement="bottom"` and `align="end"` because the tooltip would otherwise open above the viewport. The longest text (Possess it, 62 characters at 12 px, about 380 px) fits in the 1000 px Main_Panel for every placement. The Chaos tab "Possess it" and "Exorcise" buttons use `start`.
+
+Where used: Summon, Haunt Storm and Fresh data and Copy as curl in `TryTab` (the existing Fresh_Tooltip markup is replaced), Possess it and Exorcise in `ChaosTab`, and "Replay the tour" in `Header`. The tooltip transition is opacity and transform only, removed under `prefers-reduced-motion: reduce`.
+
+### First-visit polish tests
+
+Unit tests (`node:test`, `node:assert/strict`, no DOM):
+- `tour.test.js`: seven steps, exact texts, exact order, every selector is `[data-tour="..."]`, unique ids, `resolveSteps` drops missing selectors and keeps order, the module source imports neither `driver.js` nor `react`.
+- `descriptions.test.js`: three demo slugs, unknown with 1, 3, 4 and 5 fields (`"id, name, email +2 more"`), no schema, null endpoint.
+- `snippets.test.js`: snippet contains `async function`, `try`, `catch`, `if (!res.ok) throw new Error(`, `res.json()`, `console.log`; the URL literal round-trips through `JSON.parse` for URLs containing `"`, `'`, backslash, newline and U+2028.
+- `templates.test.js`: four templates in order with the exact labels; for non-Blank templates, names pass `validateFieldName`, types are in the contract list, names unique; `templateRows` yields unique keys.
+- `records.test.js` (extended): `isHexColor` accepts `#fff`, `#FFF8`, `#a1b2c3`, `#a1b2c3d4`, rejects `red`, `#ggg`, ` #fff`, `#fffff`, numbers, null.
+
+Components remain covered by the final headless-browser drive, which also checks that product images load (when the network is available).
+
 ## Error Handling
 
 - Every Api_Client failure is an `ApiError`. Views display `error.message`; the Create_Modal also reads `error.code === 'CONFLICT'` (slug field message) and `error.details.allowedTypes` (listed inline).

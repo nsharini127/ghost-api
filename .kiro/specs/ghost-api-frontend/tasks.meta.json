@@ -306,6 +306,176 @@
         "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
         "timestamp": 1796326294053
       }
+    ],
+    "19. Add the first-visit pure helpers with unit tests": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369266660
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369277616
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369557865
+      }
+    ],
+    "20. Create the reusable Tooltip component and apply it to the six controls": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369267199
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369559533
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796370257163
+      }
+    ],
+    "21. Replace the How it works strip with the Welcome card": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369267560
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796370258325
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796370458344
+      }
+    ],
+    "22. Improve the Sidebar rows and add the demo note": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369267990
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796370458699
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796370539706
+      }
+    ],
+    "23. Add the Use it in your app panel": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369268400
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796370540130
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371061948
+      }
+    ],
+    "24. Add Create modal templates and touched-based validation": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369268713
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371067895
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371262427
+      }
+    ],
+    "25. Add the colour swatch and single id to Record cards": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369269111
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371268157
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371418368
+      }
+    ],
+    "26. Keep the Try it state when switching tabs": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369269513
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371423532
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371509885
+      }
+    ],
+    "27. Add the guided tour with driver.js": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369269795
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371515395
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371652504
+      }
+    ],
+    "28. Final verification: tests, build, smoke check and headless UI drive": [
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796369270112
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796371657710
+      },
+      {
+        "executionId": "2356dc15-27e4-42e4-8cda-079ec4fbefb7",
+        "chatSessionId": "sess_8e36ab2d-4b4b-4894-a419-4ab0a427a76f",
+        "timestamp": 1796392405652
+      }
     ]
   }
 }

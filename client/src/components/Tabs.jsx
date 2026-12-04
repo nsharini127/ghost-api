@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 
 // Accessible tablist with roving tabindex and automatic activation.
-// tabs: [{ id, label, icon? }]. Panels should use id `${idPrefix}-panel-${id}`.
+// tabs: [{ id, label, icon?, tourId? }]; tourId renders data-tour="tab-<tourId>". Panels should use id `${idPrefix}-panel-${id}`.
 export default function Tabs({ tabs, active, onChange, idPrefix = 'tabs', label = 'Endpoint views' }) {
   const listRef = useRef(null);
 
@@ -47,6 +47,7 @@ export default function Tabs({ tabs, active, onChange, idPrefix = 'tabs', label 
             className="tab"
             aria-selected={selected}
             aria-controls={`${idPrefix}-panel-${tab.id}`}
+            data-tour={tab.tourId ? `tab-${tab.tourId}` : undefined}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => onKeyDown(e, i)}

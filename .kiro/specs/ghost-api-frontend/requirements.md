@@ -41,6 +41,16 @@ The Ghost API Dashboard is a React single-page application in `client/` that let
 - **Records_Helper**: The module `client/src/lib/records.js` exporting `isImageUrl`, `toRecordList` and `cardFields`.
 - **Storage_Helper**: The module `client/src/lib/storage.js` exporting `safeGet` and `safeSet`, which access `localStorage` without throwing.
 - **Fresh_Tooltip**: The tooltip attached to the "Fresh data" toggle in the Try_Tab.
+- **Welcome_Card**: The dismissible card at the top of the Main_Panel that explains the product and the three steps. It replaces the How_It_Works_Strip.
+- **Guided_Tour**: The first-visit walkthrough of seven highlighted controls, rendered with the `driver.js` library.
+- **Tour_Module**: The module `client/src/lib/tour.js` that holds the Guided_Tour step definitions and imports neither `driver.js` nor React.
+- **Tour_Replay_Button**: The "?" icon button in the header that restarts the Guided_Tour.
+- **Descriptions_Helper**: The module `client/src/lib/descriptions.js` exporting `describeEndpoint(endpoint)`, which returns the one-line description of an Endpoint.
+- **Snippets_Helper**: The module `client/src/lib/snippets.js` exporting `buildFetchSnippet(url)` and, through `curl.js`, the curl snippet.
+- **Use_It_Panel**: The collapsible "Use it in your app" panel under the URL bar of the Try_Tab.
+- **Templates_Module**: The module `client/src/lib/templates.js` exporting the Create_Modal start templates Blank, Users, Products and Blog posts.
+- **Tooltip_Component**: The reusable component `Tooltip.jsx` that shows a single-line `role="tooltip"` hint on hover and keyboard focus.
+- **Hex_Colour**: A string of `#` followed by exactly 3, 4, 6 or 8 hexadecimal digits.
 
 ## Requirements
 
@@ -336,3 +346,125 @@ The Ghost API Dashboard is a React single-page application in `client/` that let
 9. WHEN `safeSet(key, value, storage)` is called with a storage whose `setItem` throws, or with a missing storage, THE Storage_Helper SHALL return false, and otherwise SHALL store the value and return true.
 10. WHEN `storage` is omitted, THE Storage_Helper SHALL use `globalThis.localStorage` if accessing it does not throw.
 11. THE Records_Helper and THE Storage_Helper SHALL import no JSX, React or Vite-only modules.
+
+### Requirement 21: Welcome card
+
+**User Story:** As a first-time visitor, I want a short explanation of what Ghost API is for, so that I understand the product before I click anything.
+
+#### Acceptance Criteria
+
+1. THE Main_Panel SHALL render the Welcome_Card at its top and SHALL NOT render the How_It_Works_Strip; this requirement supersedes Requirement 17.
+2. THE Welcome_Card SHALL contain a first paragraph with the text "👻 **Got a frontend but no backend yet?** Ghost API summons a fake one in seconds: describe your data and get a live link that returns realistic records." where the sentence "Got a frontend but no backend yet?" is rendered in bold and the markers `**` are not shown.
+3. THE Welcome_Card SHALL contain a second paragraph with the text "Then possess it. Make it slow, make it crash, make fields vanish, and see if your app survives the haunting before real users ever do."
+4. THE Welcome_Card SHALL contain, below the two paragraphs, an ordered list of the three steps "1) Define a schema", "2) Get a live mock URL" and "3) Add chaos to test how your frontend survives slow, broken APIs".
+5. THE Welcome_Card SHALL contain a dismiss button with the `aria-label` "Dismiss welcome message".
+6. WHEN the user activates the dismiss button, THE Main_Panel SHALL hide the Welcome_Card and THE Storage_Helper SHALL store the dismissal under the key `ghost-api:welcomeDismissed`.
+7. WHEN the Dashboard loads and the Storage_Helper reads the stored dismissal, THE Main_Panel SHALL hide the Welcome_Card.
+8. IF `localStorage` is unavailable or throws, THEN THE Main_Panel SHALL show the Welcome_Card on load and SHALL hide it for the rest of the session after the user dismisses it.
+9. THE Welcome_Card SHALL remain mounted across tab switches of the Main_Panel and across Endpoint selection changes.
+
+### Requirement 22: Guided tour
+
+**User Story:** As a first-time visitor, I want a short guided tour of the main controls, so that I know what each part does without reading documentation.
+
+#### Acceptance Criteria
+
+1. THE Tour_Module SHALL define exactly seven steps in this order, each with a `data-tour` attribute selector and a text: the Sidebar with "These are your haunted APIs. Three demo ones are ready to try."; the "New endpoint" button with "Summon your own: name it and pick the fields you need."; the URL bar with "Your live mock link. Use it in your app like a real API."; the Summon button with "Call it once and see the data."; the Chaos tab with "Possess it: add delays, errors and vanishing fields."; the Haunt Storm button with "Fire 20 requests and watch how your API misbehaves."; and the Logs tab with "Every call is recorded here."
+2. THE Tour_Module SHALL import neither `driver.js`, React nor any Vite-only module, so that `node --test` can load its test file.
+3. WHEN the health check has succeeded, the Endpoint list has loaded, an Endpoint is selected, the Try_Tab is the active tab and the Storage_Helper reads no stored tour completion under the key `ghost-api:tourSeen`, THE Dashboard SHALL start the Guided_Tour once.
+4. WHEN the Guided_Tour starts automatically, THE Dashboard SHALL store `ghost-api:tourSeen` through the Storage_Helper so that a reload does not start it again.
+5. IF `localStorage` is unavailable or throws, THEN THE Dashboard SHALL start the Guided_Tour at most once per page load.
+6. THE Guided_Tour SHALL show a popover per step with a "Back" button, a "Next" button (labelled "Done" on the last step) and a "Skip" button that closes the tour, plus a progress label of the form "N of 7".
+7. IF the element for a step is missing from the document or has no layout box, THEN THE Guided_Tour SHALL omit that step.
+8. THE Dashboard SHALL render the Tour_Replay_Button in the header with the `aria-label` "Replay the tour" and a Tooltip_Component with the text "Replay the tour".
+9. WHEN the user activates the Tour_Replay_Button, THE Dashboard SHALL switch the Main_Panel to the Try_Tab and start the Guided_Tour from the first step, regardless of the stored completion.
+10. WHILE Reduced_Motion is active, THE Guided_Tour SHALL run with driver.js animation disabled.
+11. THE Dashboard SHALL style the Guided_Tour popover, overlay, buttons and progress label with the existing CSS variables for surface, border, glow, text and fonts.
+12. WHEN the Guided_Tour closes, THE Dashboard SHALL return keyboard focus to the Tour_Replay_Button or leave it on the element the user last focused.
+13. THE Dashboard SHALL mark each tour target with a stable `data-tour` attribute and SHALL NOT select tour targets by class name or text.
+
+### Requirement 23: Sidebar endpoint descriptions
+
+**User Story:** As a first-time visitor, I want each endpoint in the list to say what it contains, so that I can pick one without opening it.
+
+#### Acceptance Criteria
+
+1. THE Sidebar SHALL show, under the "Endpoints" heading, the note "Demo endpoints — try one, or create your own".
+2. THE Sidebar row SHALL show the Endpoint `name` in bold with the slug underneath in small monospace text, and SHALL NOT show the name a second time anywhere in the row.
+3. WHEN the Endpoint slug is `users`, `products` or `haunted-posts`, THE Descriptions_Helper SHALL return "Fake user profiles with avatars", "Product catalog with prices and ratings" or "Blog posts with chaos already switched on" respectively.
+4. WHEN the Endpoint slug is not one of the three demo slugs, THE Descriptions_Helper SHALL return the first three schema field names joined with ", " followed by " +N more" when the schema has N further fields, for example "id, name, email +2 more".
+5. IF the Endpoint schema has no fields or is missing, THEN THE Descriptions_Helper SHALL return "No fields yet".
+6. THE Sidebar row SHALL show the description on one line, truncated with an ellipsis when it exceeds the row width, together with the field count and the chaos badge.
+7. THE Descriptions_Helper SHALL import no JSX, React or Vite-only modules.
+
+### Requirement 24: Use it in your app panel
+
+**User Story:** As a developer, I want ready-to-paste code for the selected endpoint, so that I can use it in my app straight away.
+
+#### Acceptance Criteria
+
+1. THE Try_Tab SHALL render the Use_It_Panel directly under the URL bar, labelled "Use it in your app", closed on first render, exposing its state through `aria-expanded` or the native `details` open state.
+2. WHEN the user opens the Use_It_Panel, THE Use_It_Panel SHALL show two tabs "JavaScript fetch" and "curl", with "JavaScript fetch" selected.
+3. THE Snippets_Helper SHALL build the JavaScript snippet as an `async function` that calls `fetch(url)` inside `try`/`catch`, throws `new Error(...)` when `res.ok` is false, parses the body with `res.json()` and passes it to `console.log`.
+4. THE Snippets_Helper SHALL embed the URL as a JavaScript string literal in which backslashes, quotes and line breaks are escaped, so that the snippet parses as valid JavaScript for any URL.
+5. THE Use_It_Panel SHALL build the curl snippet with `buildCurl`.
+6. THE Use_It_Panel SHALL fill both snippets with the current mock URL of the Try_Tab, including the count and fresh query parameters.
+7. WHEN the user activates the copy button of a snippet, THE Use_It_Panel SHALL copy that snippet to the clipboard and show a success Toast, and WHEN copying fails THE Use_It_Panel SHALL show the error Toast "Copy failed".
+8. THE Snippets_Helper SHALL import no JSX, React or Vite-only modules.
+
+### Requirement 25: Create modal templates and validation timing
+
+**User Story:** As a first-time visitor, I want to start from a template and not be scolded for empty fields I have not touched, so that creating an endpoint feels easy.
+
+#### Acceptance Criteria
+
+1. THE Create_Modal SHALL show a "Start from" group of four template buttons "Blank", "Users", "Products" and "Blog posts", with `aria-pressed="true"` on the chosen button and `aria-pressed="false"` on the others.
+2. WHEN the user chooses a template, THE Create_Modal SHALL fill the name and the Schema_Builder rows from that template, and WHEN the user has not edited the slug THE Create_Modal SHALL suggest the slug from the filled name.
+3. WHEN the user chooses "Blank", THE Create_Modal SHALL clear the name and set one empty field row.
+4. THE Templates_Module SHALL use only Field_Types from the list in `.kiro/steering/api-contract.md`, give every field a name that passes `validateFieldName` and give every field within one template a unique name.
+5. THE Templates_Module SHALL import no JSX, React or Vite-only modules.
+6. WHILE a field name is empty and the field has not lost focus and no submit has been attempted, THE Schema_Builder SHALL NOT show the "Field name is required." message for that row.
+7. WHEN a field name input loses focus while empty, or the user attempts to submit, THE Schema_Builder SHALL show the "Field name is required." message for each empty field name.
+8. WHILE a field name is not empty, THE Schema_Builder SHALL show the pattern, reserved-name and duplicate-name messages immediately.
+9. WHILE any validation fails, THE Create_Modal SHALL keep the submit button enabled only when the form is valid, as in Requirement 6.
+
+### Requirement 26: Record card colour swatch and single id
+
+**User Story:** As a developer, I want colour values to show the colour and ids to appear once, so that cards are easy to read.
+
+#### Acceptance Criteria
+
+1. WHEN a Record_Card value row has the schema type `color` (compared case-insensitively) and the value is a Hex_Colour, THE Record_Card SHALL show a small swatch filled with that colour next to the value text.
+2. THE Records_Helper SHALL export `isHexColor(value)` returning true for a Hex_Colour string and false for any other value, including non-strings, named colours and strings with surrounding spaces.
+3. THE Record_Card SHALL mark the swatch `aria-hidden="true"` and SHALL keep the value text visible.
+4. THE Record_Card header SHALL show only "#N", where N is the `id` value of the record when the record has a scalar `id`, and otherwise the one-based position of the record.
+5. THE Record_Card body SHALL NOT render a row for a field whose schema type is `id` or whose key is `id`.
+6. WHEN the schema defines an `id` field the record lacks, THE Record_Card SHALL NOT render a Vanished_Placeholder for it.
+
+### Requirement 27: Persist results across tab switches
+
+**User Story:** As a user, I want my last response and storm result to stay when I look at Chaos or Logs, so that I can compare settings with what I just saw.
+
+#### Acceptance Criteria
+
+1. THE Main_Panel SHALL keep the Try_Tab mounted while the Chaos_Tab or the Logs_Tab is shown and SHALL hide it with the `hidden` attribute.
+2. WHEN the user returns to the Try_Tab, THE Try_Tab SHALL show the same response, Storm_Strip, Selected_Square, View_Toggle choice, count and fresh toggle as before the switch.
+3. WHILE a Haunt_Storm is running and another tab is shown, THE Haunt_Storm SHALL keep running.
+4. WHEN the selected Endpoint changes, THE Main_Panel SHALL unmount the Try_Tab of the previous Endpoint, which aborts any running Haunt_Storm.
+5. WHILE the Logs_Tab is not shown, THE Dashboard SHALL send no log requests, as in Requirement 11.
+6. THE Main_Panel SHALL keep the Chaos_Tab and the Logs_Tab mounted only while they are shown.
+
+### Requirement 28: Control tooltips
+
+**User Story:** As a first-time visitor, I want a short hint on the main controls, so that I know what each one does before I press it.
+
+#### Acceptance Criteria
+
+1. THE Tooltip_Component SHALL render its text in an element with `role="tooltip"` and a unique `id`, and SHALL set `aria-describedby` with that `id` on the wrapped control.
+2. WHEN the pointer hovers the wrapped control or the control receives keyboard focus, THE Tooltip_Component SHALL show the tooltip.
+3. WHEN the pointer leaves the wrapped control and the control does not have focus, THE Tooltip_Component SHALL hide the tooltip, and WHEN the user presses Escape THE Tooltip_Component SHALL hide it until the next hover or focus.
+4. THE Dashboard SHALL attach a Tooltip_Component with these single-line texts: "Summon" with "Send one GET request to this mock endpoint"; "Haunt Storm" with "Fire 20 requests in a row to see how chaos plays out"; "Possess it" with "Max chaos: 3s delay, every request fails, every field vanishes"; "Exorcise" with "Turn all chaos off"; "Fresh data" with "Return new random data on every call instead of stable records"; "Copy as curl" with "Copy a terminal command that calls this endpoint".
+5. THE Dashboard SHALL replace the Fresh_Tooltip text of Requirement 19 with the text of acceptance criterion 4 and SHALL keep the other behaviour of Requirement 19.
+6. THE Tooltip_Component SHALL position the tooltip so that it stays inside the viewport at a width of 1280 px, for controls at the left and right edges of the Main_Panel.
+7. WHILE Reduced_Motion is active, THE Tooltip_Component SHALL show the tooltip without animation.
+8. THE Tooltip_Component SHALL keep the tooltip text on one line and SHALL use text colour with a contrast of at least 4.5:1 on its background.
